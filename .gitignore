@@ -1,0 +1,4 @@
+__pycache__/
+/data/
+/versions/*/data/
+*.db
