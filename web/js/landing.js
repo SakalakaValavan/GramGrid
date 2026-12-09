@@ -144,7 +144,27 @@
     });
   }
 
-  heroFacts(); drawFlow(); buildSlider(); buildPicker(); buildNext();
+  // ------------------------------------------------------------ home workbench tabs (flow / replay / sun)
+  function bench() {
+    const tabs = $$('#bench-tabs [role=tab]'), ind = $('#bench-tabs .seg-ind'); if (!tabs.length) return;
+    const place = b => { if (!ind || !b.offsetWidth) return; ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; };
+    const pick = (b, focus) => {
+      tabs.forEach(t => { const on = t === b; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+      $$('.bench-panel').forEach(p => { const show = p.dataset.bp === b.dataset.b; if (show && p.hidden) { p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter'); } p.hidden = !show; });
+      place(b); if (focus) b.focus();
+    };
+    tabs.forEach((b, i) => {
+      b.onclick = () => pick(b);
+      b.onkeydown = e => { const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null; if (j == null) return; e.preventDefault(); pick(tabs[(j + tabs.length) % tabs.length], true); };
+    });
+    const again = () => place(tabs.find(t => t.getAttribute('aria-selected') === 'true'));
+    addEventListener('resize', again);
+    document.addEventListener('gg:route', e => { if (e.detail === 'home') setTimeout(again, 30); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+    setTimeout(again, 50);
+  }
+
+  heroFacts(); drawFlow(); if ($("#slider")) buildSlider(); if ($("#pick-opts")) buildPicker(); buildNext(); bench();
   document.addEventListener('gg:run', () => { heroFacts(); heroRun(); drawFlow(); });
   document.addEventListener('gg:route', e => { if (e.detail === 'home') drawFlow(); });
   if (A.state.run) heroRun();

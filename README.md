@@ -37,6 +37,8 @@ in the strip under the bar and as small pop-up notes.
 - `web/js/charts.js`, `schematic.js`, `app.js` – Plotly charts, SVG schematic, UI shell
 - `web/js/features.js`, `year.worker.js` – Year in Sulur, Scenarios, Load planner
 - `web/js/landing.js` – Overview hero cards, flowchart, slider, picker, Where-next strips
+- `web/js/dyson.js` – animated Dyson ring artwork on the home hero (canvas, decorative only; pauses off-screen, still frame for reduced motion)
+- `web/js/nav.js` – top menu: hover/click dropdowns (Simulate, Engineering, Data & docs) with a morphing panel background, sliding pill, "Run a day" popover, phone menu, glass header over the hero
 - `server.py` – static server + Open-Meteo fetch + SQLite (`weather`, `fetch_log`, `sim_runs` tables)
 
 ## Data honesty

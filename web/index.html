@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GramGrid: 1 kW solar microgrid simulator for Sulur</title>
-<meta name="theme-color" content="#143f30">
+<meta name="theme-color" content="#0a1f17">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e5a45'/%3E%3Ccircle cx='16' cy='13' r='5' fill='%23f1b33c'/%3E%3Cpath d='M7 24h18M10 20h12' stroke='%23fbf7ef' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -39,92 +39,123 @@
 </svg>
 
 <div class="app">
-<!-- ================= SIDEBAR ================= -->
-<aside class="side" id="side" aria-label="Main navigation">
-  <a class="brand" href="#/home" aria-label="GramGrid home">
-    <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#fbf7ef"/><circle class="brand-sun" cx="16" cy="12.5" r="4.6" fill="#f1b33c"/><path d="M7.5 23.5h17M10.5 19.5h11" stroke="#1e5a45" stroke-width="2.3" stroke-linecap="round"/></svg>
-    <span>GramGrid<small>Sulur 1 kW microgrid</small></span>
-  </a>
-  <nav class="nav-links" aria-label="Pages">
-    <span class="nav-ind" aria-hidden="true"></span>
-    <p class="nav-h">Monitor</p>
-    <a href="#/home" data-route="home"><svg><use href="#i-home"/></svg><span>Overview</span></a>
-    <a href="#/live" data-route="live"><svg><use href="#i-live"/></svg><span>Live twin</span><i class="live-dot" aria-hidden="true"></i></a>
-    <p class="nav-h">Simulate</p>
-    <a href="#/simulate" data-route="simulate"><svg><use href="#i-sim"/></svg><span>Simulator</span></a>
-    <a href="#/year" data-route="year"><svg><use href="#i-year"/></svg><span>Year in Sulur</span><b class="new">new</b></a>
-    <a href="#/scenarios" data-route="scenarios"><svg><use href="#i-scen"/></svg><span>Scenarios</span><b class="new">new</b></a>
-    <a href="#/sizing" data-route="sizing"><svg><use href="#i-size"/></svg><span>Sizing</span></a>
-    <a href="#/loads" data-route="loads"><svg><use href="#i-load"/></svg><span>Load planner</span><b class="new">new</b></a>
-    <p class="nav-h">Engineering</p>
-    <a href="#/schematic" data-route="schematic"><svg><use href="#i-sch"/></svg><span>Schematic</span></a>
-    <a href="#/converter" data-route="converter"><svg><use href="#i-lab"/></svg><span>Converter lab</span></a>
-    <a href="#/validation" data-route="validation"><svg><use href="#i-val"/></svg><span>Validation</span></a>
-    <p class="nav-h">Data &amp; docs</p>
-    <a href="#/weather" data-route="weather"><svg><use href="#i-db"/></svg><span>Weather data</span></a>
-    <a href="#/method" data-route="method"><svg><use href="#i-book"/></svg><span>Method</span></a>
-    <a href="#/report" data-route="report"><svg><use href="#i-doc"/></svg><span>Report</span></a>
-    <a href="#/about" data-route="about"><svg><use href="#i-team"/></svg><span>About us</span></a>
-  </nav>
-  <div class="side-foot">
-    <span class="srv" id="srv-state"><i></i><span>Checking server…</span></span>
-    <span class="small">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</span>
+<!-- ================= TOP NAV (dropdown menus) ================= -->
+<header class="nav" id="nav">
+  <div class="nav-in" id="nav-in">
+    <a class="brand" href="#/home" aria-label="GramGrid home">
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1e5a45"/><circle class="brand-sun" cx="16" cy="12.5" r="4.6" fill="#f1b33c"/><path d="M7.5 23.5h17M10.5 19.5h11" stroke="#fbf7ef" stroke-width="2.3" stroke-linecap="round"/></svg>
+      <span>GramGrid<small>Sulur 1 kW microgrid</small></span>
+    </a>
+    <nav class="nav-links" id="side" aria-label="Main">
+      <span class="nav-ind" aria-hidden="true"></span>
+      <span class="dd-bg" aria-hidden="true"></span>
+      <a class="top-link" href="#/home" data-route="home">Overview</a>
+      <a class="top-link" href="#/live" data-route="live">Live<i class="live-dot" aria-hidden="true"></i></a>
+      <div class="dd">
+        <button class="top-link dd-btn" type="button" aria-expanded="false" aria-controls="dd-sim">Simulate<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+        <div class="dd-panel wide" id="dd-sim">
+          <div class="dd-grid">
+            <a class="dd-item" href="#/simulate" data-route="simulate" style="--i:0;--c:#d98a0b"><span class="dd-ic"><svg><use href="#i-sim"/></svg></span><span><b>Simulator</b><small>Any dates, every stage, minute by minute</small></span></a>
+            <a class="dd-item" href="#/year" data-route="year" style="--i:1;--c:#d4553c"><span class="dd-ic"><svg><use href="#i-year"/></svg></span><span><b>Year in Sulur <em>new</em></b><small>365 days of real weather</small></span></a>
+            <a class="dd-item" href="#/scenarios" data-route="scenarios" style="--i:2;--c:#1e5a45"><span class="dd-ic"><svg><use href="#i-scen"/></svg></span><span><b>Scenarios <em>new</em></b><small>Outages, dust, more load</small></span></a>
+            <a class="dd-item" href="#/sizing" data-route="sizing" style="--i:3;--c:#00936a"><span class="dd-ic"><svg><use href="#i-size"/></svg></span><span><b>Sizing</b><small>Battery × panels heatmap</small></span></a>
+            <a class="dd-item" href="#/loads" data-route="loads" style="--i:4;--c:#7a5ce0"><span class="dd-ic"><svg><use href="#i-load"/></svg></span><span><b>Load planner <em>new</em></b><small>Build a village load</small></span></a>
+          </div>
+          <a class="dd-promo" href="#/year" style="--i:5"><span class="dd-promo-sun" aria-hidden="true"></span><b>Try a whole year</b><small>Summer, monsoon and winter through one 1 kW system.</small><span class="dd-go">Open →</span></a>
+        </div>
+      </div>
+      <div class="dd">
+        <button class="top-link dd-btn" type="button" aria-expanded="false" aria-controls="dd-eng">Engineering<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+        <div class="dd-panel" id="dd-eng">
+          <div class="dd-grid one">
+            <a class="dd-item" href="#/schematic" data-route="schematic" style="--i:0;--c:#17201b"><span class="dd-ic"><svg><use href="#i-sch"/></svg></span><span><b>Schematic</b><small>The circuit with live values</small></span></a>
+            <a class="dd-item" href="#/converter" data-route="converter" style="--i:1;--c:#d98a0b"><span class="dd-ic"><svg><use href="#i-lab"/></svg></span><span><b>Converter lab</b><small>PWM buck, switch by switch</small></span></a>
+            <a class="dd-item" href="#/validation" data-route="validation" style="--i:2;--c:#00936a"><span class="dd-ic"><svg><use href="#i-val"/></svg></span><span><b>Validation</b><small>25 automatic checks</small></span></a>
+          </div>
+        </div>
+      </div>
+      <div class="dd">
+        <button class="top-link dd-btn" type="button" aria-expanded="false" aria-controls="dd-data">Data &amp; docs<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+        <div class="dd-panel" id="dd-data">
+          <div class="dd-grid one">
+            <a class="dd-item" href="#/weather" data-route="weather" style="--i:0;--c:#7a5ce0"><span class="dd-ic"><svg><use href="#i-db"/></svg></span><span><b>Weather data</b><small>What's stored in SQLite</small></span></a>
+            <a class="dd-item" href="#/method" data-route="method" style="--i:1;--c:#2f6fd0"><span class="dd-ic"><svg><use href="#i-book"/></svg></span><span><b>Method</b><small>Models and equations</small></span></a>
+            <a class="dd-item" href="#/report" data-route="report" style="--i:2;--c:#1e5a45"><span class="dd-ic"><svg><use href="#i-doc"/></svg></span><span><b>Report</b><small>Printable run summary</small></span></a>
+          </div>
+        </div>
+      </div>
+      <a class="top-link" href="#/about" data-route="about">About</a>
+    </nav>
+    <div class="nav-r">
+      <span class="srv" id="srv-state" title="Local server status"><i></i><span>Checking…</span></span>
+      <div class="dd run-dd">
+        <button class="btn btn-primary sm dd-btn" id="run-open" type="button" aria-expanded="false" aria-controls="run-panel"><svg><use href="#i-play"/></svg><span>Run a day</span></button>
+        <div class="dd-panel run-panel" id="run-panel" role="group" aria-label="Weather and run controls">
+          <p class="rp-h">Simulate real Sulur weather</p>
+          <div class="ctx">
+            <label class="ctx-date"><span>From</span><input type="date" id="d-start"></label>
+            <label class="ctx-date"><span>To</span><input type="date" id="d-end"></label>
+          </div>
+          <div class="rp-btns">
+            <button class="btn btn-ghost sm" id="btn-fetch" title="Fetch Open-Meteo weather for these dates and store it in SQLite"><svg><use href="#i-cloud"/></svg><span>1 · Get weather</span></button>
+            <button class="btn btn-primary sm" id="btn-run" disabled><svg><use href="#i-play"/></svg><span>2 · Run</span></button>
+          </div>
+          <button class="btn btn-soft sm wide" id="btn-params" aria-controls="drawer" aria-expanded="false"><svg><use href="#i-sliders"/></svg><span>Edit system design</span></button>
+          <div id="wx-status" class="status-line" role="status" aria-live="polite">Pick dates, press Get weather, then Run.</div>
+        </div>
+      </div>
+      <button class="icon-btn nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side"><svg><use href="#i-menu"/></svg></button>
+    </div>
   </div>
-</aside>
+</header>
 <div class="scrim" id="scrim" hidden></div>
 
 <!-- ================= MAIN ================= -->
 <div class="main">
-  <header class="top">
-    <button class="icon-btn nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="side"><svg><use href="#i-menu"/></svg></button>
-    <div class="top-title"><h1 id="page-title">Overview</h1><p id="page-sub" class="muted"></p></div>
-    <div class="ctx" role="group" aria-label="Weather and run controls">
-      <label class="ctx-date"><span>From</span><input type="date" id="d-start"></label>
-      <label class="ctx-date"><span>To</span><input type="date" id="d-end"></label>
-      <button class="btn btn-ghost sm" id="btn-fetch" title="Fetch Open-Meteo weather for these dates and store it in SQLite"><svg><use href="#i-cloud"/></svg><span>Get weather</span></button>
-      <button class="btn btn-primary sm" id="btn-run" disabled><svg><use href="#i-play"/></svg><span>Run</span></button>
-      <button class="btn btn-ghost sm" id="btn-params" aria-controls="drawer" aria-expanded="false"><svg><use href="#i-sliders"/></svg><span>Design</span></button>
-    </div>
-  </header>
-  <div id="wx-status" class="status-line" role="status" aria-live="polite">Pick dates, press Get weather, then Run.</div>
+  <div class="page-head" id="page-head"><h1 id="page-title">Overview</h1><p id="page-sub" class="muted"></p></div>
   <div id="server-banner" class="banner" hidden></div>
 
   <main id="main">
 
   <!-- ================= OVERVIEW ================= -->
   <section class="page page-home" data-page="home">
-    <!-- full-bleed hero: illustrated Sulur scene, bold type, floating cards -->
+    <!-- full-bleed hero: dark technical background, bold type, floating cards -->
     <div class="hero">
-      <svg class="hero-art" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <svg class="hero-art" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f78c9"/><stop offset=".55" stop-color="#8cc3ef"/><stop offset=".85" stop-color="#ffe2a6"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>
-          <radialGradient id="sunglow"><stop offset="0" stop-color="#fff6d8"/><stop offset=".35" stop-color="#ffd36b" stop-opacity=".9"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
-          <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a4f86"/><stop offset=".5" stop-color="#1b355c"/><stop offset="1" stop-color="#0f2140"/></linearGradient>
-          <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9c6f"/><stop offset="1" stop-color="#3f7a52"/></linearGradient>
-          <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6a4a"/><stop offset="1" stop-color="#1e5a45"/></linearGradient>
+          <linearGradient id="hx-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06140f"/><stop offset=".55" stop-color="#0a2219"/><stop offset="1" stop-color="#0d2b22"/></linearGradient>
+          <radialGradient id="hx-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset=".35" stop-color="#f1b33c" stop-opacity=".22"/><stop offset="1" stop-color="#f1b33c" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hx-teal" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1f8f6a" stop-opacity=".35"/><stop offset="1" stop-color="#1f8f6a" stop-opacity="0"/></radialGradient>
+          <linearGradient id="hx-rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd27a" stop-opacity="0"/><stop offset=".5" stop-color="#ffe3a3"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient>
+          <linearGradient id="hx-planet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3327"/><stop offset=".25" stop-color="#081a13"/><stop offset="1" stop-color="#050f0b"/></linearGradient>
+          <pattern id="hx-grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="1"/></pattern>
+          <radialGradient id="hx-fade" cx=".62" cy=".42" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+          <mask id="hx-mask"><rect width="1440" height="800" fill="url(#hx-fade)"/></mask>
         </defs>
-        <rect width="1200" height="620" fill="url(#sky)"/>
-        <g class="art-sun"><circle cx="930" cy="170" r="190" fill="url(#sunglow)"/><circle cx="930" cy="170" r="62" fill="#ffe08a"/></g>
-        <g class="art-cloud c1" fill="#fff" opacity=".85"><ellipse cx="260" cy="120" rx="70" ry="20"/><ellipse cx="300" cy="105" rx="45" ry="22"/><ellipse cx="225" cy="110" rx="35" ry="16"/></g>
-        <g class="art-cloud c2" fill="#fff" opacity=".7"><ellipse cx="640" cy="80" rx="55" ry="15"/><ellipse cx="670" cy="68" rx="34" ry="17"/></g>
-        <path d="M0 430 C 160 360 300 380 440 400 S 760 350 900 380 S 1120 360 1200 380 V620 H0Z" fill="url(#hill1)" opacity=".9"/>
-        <path d="M0 480 C 200 440 380 470 560 460 S 900 430 1200 455 V620 H0Z" fill="url(#hill2)"/>
-        <!-- coconut palms (Coimbatore) -->
-        <g class="art-palm" stroke="#173f2f" stroke-width="5" fill="none" stroke-linecap="round"><path d="M110 470 C 115 420 120 390 112 350"/><path d="M112 350 c -30 -10 -50 0 -62 14 M112 350 c 25 -14 50 -10 64 4 M112 350 c -10 -26 -32 -36 -52 -34 M112 350 c 14 -24 36 -30 54 -24"/></g>
-        <g class="art-palm p2" stroke="#173f2f" stroke-width="4" fill="none" stroke-linecap="round"><path d="M180 470 C 182 440 186 420 180 395"/><path d="M180 395 c -22 -8 -38 0 -46 10 M180 395 c 18 -10 36 -6 46 4 M180 395 c -6 -20 -22 -26 -38 -24 M180 395 c 10 -18 26 -22 40 -16"/></g>
-        <!-- house + pole -->
-        <g transform="translate(1010,420)"><rect x="0" y="30" width="110" height="70" fill="#f6efe1"/><path d="M-10 34 L55 -6 L120 34Z" fill="#c4643f"/><rect x="44" y="62" width="22" height="38" fill="#7a4a2a"/><rect x="14" y="48" width="20" height="16" fill="#ffd36b" class="art-win"/><rect x="78" y="48" width="20" height="16" fill="#ffd36b" class="art-win"/></g>
-        <g stroke="#173f2f" stroke-width="4"><path d="M1150 330 V 520"/><path d="M1130 345 H1170"/></g>
-        <!-- PV array: 3 modules -->
-        <g transform="translate(760,470) scale(.82)">
-          <g class="art-panel"><path d="M0 0 L120 -46 L200 -10 L80 36Z" fill="url(#panel)" stroke="#dfe9f5" stroke-width="2"/><path d="M40 -15 L120 21 M80 -31 L160 5 M20 18 L140 -28 M40 27 L180 -19" stroke="#6f8fbf" stroke-width="1"/></g>
-          <g class="art-panel" transform="translate(170,8)"><path d="M0 0 L120 -46 L200 -10 L80 36Z" fill="url(#panel)" stroke="#dfe9f5" stroke-width="2"/><path d="M40 -15 L120 21 M80 -31 L160 5 M20 18 L140 -28 M40 27 L180 -19" stroke="#6f8fbf" stroke-width="1"/></g>
-          <g class="art-panel" transform="translate(-170,-8)"><path d="M0 0 L120 -46 L200 -10 L80 36Z" fill="url(#panel)" stroke="#dfe9f5" stroke-width="2"/><path d="M40 -15 L120 21 M80 -31 L160 5 M20 18 L140 -28 M40 27 L180 -19" stroke="#6f8fbf" stroke-width="1"/></g>
-          <path d="M-90 28 V60 M80 36 V70 M250 44 V76" stroke="#cfd7d2" stroke-width="5"/>
-          <path class="art-wire" d="M330 30 C 380 20 420 0 470 -10" stroke="#ffd36b" stroke-width="3" fill="none" stroke-dasharray="3 10"/>
+        <rect width="1440" height="800" fill="url(#hx-bg)"/>
+        <rect width="1440" height="800" fill="url(#hx-grid)" mask="url(#hx-mask)"/>
+        <circle class="hx-glow" cx="1010" cy="690" r="520" fill="url(#hx-sun)"/>
+        <circle cx="140" cy="120" r="420" fill="url(#hx-teal)"/>
+        <!-- energy traces: thin circuit lines with travelling pulses -->
+        <g class="hx-traces" fill="none" stroke="#7fd1ae" stroke-opacity=".22" stroke-width="1.2">
+          <path id="hx-t1" d="M760 120 H900 L960 180 H1180 L1230 230 H1440"/>
+          <path id="hx-t2" d="M820 300 H980 L1030 250 H1300"/>
+          <path id="hx-t3" d="M700 420 H880 L940 360 H1120 L1170 410 H1440"/>
+          <path id="hx-t4" d="M1060 60 V150 L1100 190 V300"/>
         </g>
-        <rect width="1200" height="620" fill="url(#sky)" opacity="0"/>
+        <g fill="#7fd1ae" fill-opacity=".5"><circle cx="900" cy="120" r="3"/><circle cx="1180" cy="180" r="3"/><circle cx="980" cy="300" r="3"/><circle cx="1300" cy="250" r="3"/><circle cx="880" cy="420" r="3"/><circle cx="1120" cy="360" r="3"/><circle cx="1100" cy="300" r="3"/></g>
+        <g class="hx-pulses">
+          <circle r="2.6" fill="#ffe3a3"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#hx-t1"/></animateMotion></circle>
+          <circle r="2.6" fill="#ffe3a3"><animateMotion dur="7.5s" begin="-3s" repeatCount="indefinite"><mpath href="#hx-t2"/></animateMotion></circle>
+          <circle r="2.6" fill="#9ef0c8"><animateMotion dur="8s" begin="-1s" repeatCount="indefinite"><mpath href="#hx-t3"/></animateMotion></circle>
+          <circle r="2.6" fill="#9ef0c8"><animateMotion dur="5s" begin="-2s" repeatCount="indefinite"><mpath href="#hx-t4"/></animateMotion></circle>
+        </g>
+        <!-- horizon: a planet edge lit by sunrise -->
+        <ellipse cx="1010" cy="1520" rx="1250" ry="880" fill="url(#hx-planet)"/>
+        <ellipse class="hx-rim" cx="1010" cy="1520" rx="1250" ry="880" fill="none" stroke="url(#hx-rim)" stroke-width="2"/>
+        <ellipse cx="1010" cy="1520" rx="1250" ry="880" fill="none" stroke="#ffd27a" stroke-opacity=".12" stroke-width="18" style="filter:blur(6px)"/>
       </svg>
+      <canvas class="hero-dyson" id="dyson" aria-hidden="true"></canvas>
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="hero-in">
         <p class="hero-kicker">Sulur, Coimbatore · 11.03° N 77.13° E</p>
@@ -151,14 +182,27 @@
       <div class="float-card fc4" style="--d:-1s"><svg><use href="#i-db"/></svg><div><b>Open-Meteo</b><span>weather in SQLite</span></div></div>
     </div>
 
-    <!-- flowchart: follow the energy -->
-    <div class="sec">
-      <div class="sec-head"><p class="eyebrow">Follow the energy</p><h2>From sunlight to the village load</h2><p class="muted" id="fc-sub">Every box is one stage of the model. After a run, each connector shows how much energy moved along it.</p></div>
-      <div class="card flowchart"><svg id="flowchart" viewBox="0 0 1120 360" role="img" aria-label="Energy flowchart of the microgrid"></svg></div>
-    </div>
-
-    <!-- latest run replay + move the sun -->
-    <div class="sec home-dash">
+    <!-- one workbench card instead of four stacked sections: less scrolling -->
+    <div class="sec bench-sec" hidden>
+      <div class="bench-head">
+        <div class="sec-head"><p class="eyebrow">Inside the model</p><h2>From sunlight to the village load</h2><p class="muted" id="fc-sub">Every box is one stage of the model. After a run, each connector shows how much energy moved along it.</p></div>
+        <div class="stats" id="home-stats">
+          <div class="stat s-pv"><span class="stat-v" data-k="pv">–</span><span class="stat-l">PV energy harvested</span></div>
+          <div class="stat s-bat"><span class="stat-v" data-k="sf">–</span><span class="stat-l">Load met by solar</span></div>
+          <div class="stat s-grid"><span class="stat-v" data-k="eff">–</span><span class="stat-l">MPPT tracking</span></div>
+          <div class="stat s-ok"><span class="stat-v" data-k="res">–</span><span class="stat-l">Energy residual</span></div>
+          <p class="small muted stats-note" id="home-stats-note">Filled by your first run. Nothing is pre-filled.</p>
+        </div>
+      </div>
+      <div class="card bench">
+        <div class="seg" role="tablist" aria-label="Explore the model" id="bench-tabs">
+          <button role="tab" aria-selected="true" data-b="flow">Energy flow</button>
+          <button role="tab" aria-selected="false" data-b="replay">Replay the day</button>
+          <button role="tab" aria-selected="false" data-b="sun">Move the sun</button>
+          <span class="seg-ind" aria-hidden="true"></span>
+        </div>
+        <div class="bench-panel" data-bp="flow"><svg id="flowchart" viewBox="0 0 1120 360" role="img" aria-label="Energy flowchart of the microgrid"></svg></div>
+        <div class="bench-panel bench-two" data-bp="replay" hidden>
       <div class="card flow-card" id="hero-live">
         <div class="card-head"><h3>Replay the day</h3><span class="tag tag-sim">Simulated</span><span id="hero-when" class="muted small">No run yet</span><button class="btn btn-ghost sm" id="hf-replay" disabled>Replay the day</button></div>
         <svg viewBox="0 0 420 230" class="hero-flow" aria-label="Power flow of the latest simulation run">
@@ -184,13 +228,8 @@
         <div class="hf-clock" id="hf-clock" hidden><span id="hf-time" class="mono"></span><span class="hf-soc"><span id="hf-socbar"></span></span><span id="hf-soc" class="mono"></span></div>
         <p class="small muted" id="hero-note">Run the simulator to fill this with the day's energy totals.</p>
       </div>
-      <div class="stats" id="home-stats">
-        <div class="stat s-pv"><span class="stat-v" data-k="pv">–</span><span class="stat-l">PV energy harvested</span></div>
-        <div class="stat s-bat"><span class="stat-v" data-k="sf">–</span><span class="stat-l">Load met by solar</span></div>
-        <div class="stat s-grid"><span class="stat-v" data-k="eff">–</span><span class="stat-l">MPPT tracking</span></div>
-        <div class="stat s-ok"><span class="stat-v" data-k="res">–</span><span class="stat-l">Energy residual</span></div>
-        <p class="small muted stats-note" id="home-stats-note">Filled by your first run. Nothing is pre-filled.</p>
-      </div>
+        </div>
+        <div class="bench-panel bench-two" data-bp="sun" hidden>
       <div class="card sun-card" id="sun-demo">
         <div class="card-head"><h3>Move the sun</h3><span class="tag tag-sim">Simulated</span></div>
         <svg viewBox="0 0 440 250" class="sun-svg" aria-label="P-V curve of the PV array for the chosen irradiance and temperature">
@@ -214,27 +253,7 @@
           <div><dt>Duty at 52 V</dt><dd id="sun-d">–</dd></div>
         </dl>
       </div>
-    </div>
-
-    <!-- animated feature slider -->
-    <div class="sec">
-      <div class="sec-head"><p class="eyebrow">Inside GramGrid</p><h2>More than one sunny day</h2></div>
-      <div class="slider" id="slider" role="region" aria-roledescription="carousel" aria-label="GramGrid features">
-        <div class="slides" id="slides"></div>
-        <button class="sl-btn prev" type="button" aria-label="Previous feature">‹</button>
-        <button class="sl-btn next" type="button" aria-label="Next feature">›</button>
-        <div class="sl-dots" id="sl-dots" role="tablist" aria-label="Choose feature"></div>
-      </div>
-    </div>
-
-    <!-- option picker -->
-    <div class="sec picker-sec">
-      <div class="card picker" id="picker">
-        <h2>What do you want to explore?</h2>
-        <p class="muted">Pick one and we'll take you there.</p>
-        <div class="opts" role="radiogroup" aria-label="Explore options" id="pick-opts"></div>
-        <button class="btn btn-primary wide" id="pick-go" disabled>Continue</button>
-        <a class="btn btn-soft wide" href="#/simulate">Skip for now</a>
+        </div>
       </div>
     </div>
   </section>
@@ -266,7 +285,7 @@
     <div id="results-empty" class="card empty">
       <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
       <h3>No simulation yet</h3>
-      <p class="muted">Choose dates in the bar above, press <b>Get weather</b>, then <b>Run</b>. Or try the one-click demo. The simulator never shows sample or placeholder curves.</p>
+      <p class="muted">Open <b>Run a day</b> at the top right, press <b>Get weather</b>, then <b>Run</b>. Or try the one-click demo. The simulator never shows sample or placeholder curves.</p>
       <button class="btn btn-sun" type="button" data-demo>Run yesterday in Sulur</button>
     </div>
     <div id="results" class="sim-layout" hidden>
@@ -575,5 +594,7 @@
 <script src="js/app.js"></script>
 <script src="js/features.js"></script>
 <script src="js/landing.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/dyson.js"></script>
 </body>
 </html>

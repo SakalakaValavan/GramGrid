@@ -423,7 +423,7 @@
       note.textContent = 'Weather loaded. Running the simulation…';
       runSim();
       if (!state.run) throw new Error('simulation did not run');
-      note.textContent = `Done: ${state.run.ts.length} one-minute steps simulated for ${day}. Scroll down to see it flow and replay; open the Simulator for every chart.`;
+      note.textContent = `Done: ${state.run.ts.length} one-minute steps simulated for ${day}. Open the Simulator for every chart.`;
       if (location.hash && location.hash !== '#/home') location.hash = '#/home';
       setTimeout(() => { if (!state.replay) replayDay(); }, 600);
     } catch (e) { note.textContent = 'Demo could not run: ' + e.message; }
@@ -580,17 +580,23 @@
     report: ['Report', 'A printable summary of your latest run'],
     about: ['About us', 'The team behind GramGrid']
   };
-  function moveIndicator() {
-    const a = $('.nav-links a.on'), ind = $('.nav-ind'); if (!a || !ind) { if (ind) ind.style.opacity = 0; return; }
-    ind.style.transform = `translateY(${a.offsetTop}px)`; ind.style.height = a.offsetHeight + 'px'; ind.style.opacity = 1;
+  function moveIndicator(target) {
+    const ind = $('.nav-ind'); if (!ind) return;
+    if (!target) { const a = $('.nav-links a.on'); if (a) target = a.classList.contains('top-link') ? a : (a.closest('.dd') ? a.closest('.dd').querySelector('.dd-btn') : null); }
+    if (!target || innerWidth <= 1020) { ind.style.opacity = 0; return; }
+    const lr = $('#side').getBoundingClientRect(), tr = target.getBoundingClientRect(); ind.style.width = tr.width + 'px'; ind.style.transform = `translateX(${tr.left - lr.left}px)`; ind.style.opacity = 1;
   }
-  function setSide(open) { $('#side').classList.toggle('open', open); $('#scrim').hidden = !open; $('.nav-toggle').setAttribute('aria-expanded', open); }
+  function setSide(open) { const s = $('#side'); if (!s) return; s.classList.toggle('open', open); document.body.classList.toggle('menu-open', open); $('.nav-toggle').setAttribute('aria-expanded', open); }
+  window.GGNav = { moveIndicator: t => moveIndicator(t), setSide: o => setSide(o) };
   function route() {
     let name = (location.hash.replace('#/', '') || 'home').split('?')[0];
     if (!PAGES[name]) name = 'home';
     const swap = () => {
       $$('.page').forEach(p => { const show = p.dataset.page === name; if (show && p.hidden) { p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter'); } p.hidden = !show; });
       $$('.nav-links a').forEach(a => { const on = a.dataset.route === name; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      $$('.nav-links .dd').forEach(d => d.classList.toggle('on', !!d.querySelector('a.on')));
+      document.body.classList.toggle('on-home', name === 'home');
+      document.dispatchEvent(new Event('gg:closemenus'));
       $('#page-title').textContent = PAGES[name][0]; $('#page-sub').textContent = PAGES[name][1];
       document.title = PAGES[name][0] + ' · GramGrid';
       moveIndicator(); setSide(false);
@@ -608,7 +614,7 @@
   function openDrawer(open) {
     const d = $('#drawer');
     if (open) { d.hidden = false; d.classList.remove('closing'); $('#scrim').hidden = false; $('#btn-params').setAttribute('aria-expanded', 'true'); setTimeout(() => { const f = d.querySelector('summary'); if (f) f.focus(); }, 50); }
-    else if (!d.hidden) { d.classList.add('closing'); $('#btn-params').setAttribute('aria-expanded', 'false'); setTimeout(() => { d.hidden = true; d.classList.remove('closing'); if (!$('#side').classList.contains('open')) $('#scrim').hidden = true; }, 160); }
+    else if (!d.hidden) { d.classList.add('closing'); $('#btn-params').setAttribute('aria-expanded', 'false'); setTimeout(() => { d.hidden = true; d.classList.remove('closing'); $('#scrim').hidden = true; }, 160); }
   }
   // generic tab lists (weather tables, year charts): arrow keys + aria
   function wireTabs(list, attr, onPick) {
@@ -630,10 +636,10 @@
     $('#d-start').max = $('#d-end').max = istDate(15);
     renderParams(); SCH.mount($('#schematic')); setupSunDemo(); setupTabKeys(); setupMethod();
     wireTabs('#wx-tabs', 'wt', k => $$('.wx-panel').forEach(p => p.hidden = p.dataset.wp !== k));
-    $('#btn-params').onclick = () => openDrawer($('#drawer').hidden); $('#drawer-close').onclick = () => openDrawer(false);
-    $('#scrim').onclick = () => { setSide(false); openDrawer(false); };
+    $('#btn-params').onclick = () => { document.dispatchEvent(new Event('gg:closemenus')); openDrawer($('#drawer').hidden); }; $('#drawer-close').onclick = () => openDrawer(false);
+    $('#scrim').onclick = () => openDrawer(false);
     addEventListener('keydown', e => { if (e.key === 'Escape') { openDrawer(false); setSide(false); $$('details.menu[open]').forEach(d => d.open = false); } });
-    addEventListener('resize', moveIndicator);
+    addEventListener('resize', () => moveIndicator());
     document.addEventListener('click', e => { $$('details.menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
     $$('.menu-pop button').forEach(b => b.addEventListener('click', () => b.closest('details').open = false));
     $$('[data-demo]').forEach(b => b.onclick = runDemo);
@@ -644,7 +650,6 @@
     $('#csv-ts').onclick = csvTimeSeries; $('#csv-bal').onclick = csvBalance; $('#csv-wx').onclick = csvWeather;
     $('#lab-run').onclick = runLab; $('#val-run').onclick = runValidation; $('#val-csv').onclick = csvValidation;
     $('#wx-refresh').onclick = renderWeatherPage; $('#hf-replay').onclick = replayDay;
-    $('.nav-toggle').onclick = () => setSide(!$('#side').classList.contains('open'));
     window.addEventListener('hashchange', route); route();
     try { await api('/api/health'); state.server = true; $('#srv-state').className = 'srv ok'; $('#srv-state span').textContent = 'Local server running'; if (location.hash.startsWith('#/weather')) renderWeatherPage(); document.dispatchEvent(new Event('gg:server')); }
     catch (e) {

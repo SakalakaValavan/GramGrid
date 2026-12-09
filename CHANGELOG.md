@@ -2,9 +2,34 @@
 
 The first version and three big updates, newest first. Times are India time.
 
+## v2: Second revamp
+
+9 December 2026, 17:17
+
+| Opening page | Simulation |
+|---|---|
+| ![](docs/screens/v2.jpg) | ![](docs/screens/v2_simulation.jpg) |
+
+- The sidebar became a top menu with animated dropdowns
+- A dark green opening with moving circuit traces and a sunrise
+- A Dyson sphere that turns around the sun
+- Run any day straight from the menu
+- One style on every page, easier to read, with a full-screen menu on phones
+
+<details><summary>Small updates merged into it</summary>
+
+- 9 December 2026, 16:35: **Animated top menu.** Sidebar replaced by a top menu with animated dropdowns, a "Run a day" popover and a full-screen phone menu.
+- 9 December 2026, 16:45: **Dark green design.** Dark green opening with circuit traces, a sunrise and glass cards. Less scrolling.
+- 9 December 2026, 16:54: **Space design trial.** A Dyson ring and swarm on a navy and orange opening. Not kept.
+- 9 December 2026, 17:02: **Horizon ring trial.** A wide, low Dyson ring along the horizon in ember and cyan. Not kept.
+- 9 December 2026, 17:09: **Green design with a Dyson sphere.** The green design restored, with a partial Dyson sphere turning around the sun.
+- 9 December 2026, 17:17: **Polish pass.** Full-width opening, one style on every page, accessibility fixes.
+
+</details>
+
 ## v1: First revamp
 
-9 December 2026, 16:22
+9 December 2026, 16:22 · [Files](https://github.com/SakalakaValavan/GramGrid/tree/4f3878fd9ffe82ac6982847f50856089dfe939be) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/4f3878fd9ffe82ac6982847f50856089dfe939be.zip)
 
 | Opening page | Simulation |
 |---|---|
