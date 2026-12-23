@@ -1,204 +1,69 @@
-/* Plotly charts for GramGrid. Every trace is drawn from a simulation run or stored weather rows. */
+/* Drawing helpers. Viz: small SVG pictures used by the story pages. Graphs: interactive Plotly graphs for the engineering page.
+   Colours mean the same thing everywhere: solar gold, battery green, home/AC blue, grid red. */
 (function () {
   'use strict';
-  const C = { pv: '#d98a0b', bat: '#00936a', grid: '#2f6fd0', loss: '#d4553c', wx: '#7a5ce0', ink: '#18211c', muted: '#5d6862', line: '#e9ece6' };
-  const FONT = { family: 'Inter, system-ui, sans-serif', size: 12, color: '#36413b' };
-  const CFG = { displaylogo: false, responsive: true, modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
-                toImageButtonOptions: { format: 'png', scale: 2 } };
+  const C = { solar: '#e39a00', bat: '#16936b', ac: '#3a6fd8', grid: '#d6453d', ink: '#0d2a26', soft: '#5a716c', line: '#d5e0dc', wx: '#8a5bb8' };
+  const n1 = x => (+x).toFixed(1), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const path = (xs, ys, X, Y) => xs.map((x, i) => (i ? 'L' : 'M') + n1(X(x)) + ' ' + n1(Y(ys[i]))).join('');
+  const thin = (a, k) => a.filter((_, i) => i % k === 0 || i === a.length - 1);
+  const svg = (w, h, inner, label) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label || 'chart'}">${inner}</svg>`;
+  const IST = 19800, hh = ts => { const s = new Date((ts + IST) * 1000).toISOString(); return s.slice(11, 16); };
+  const V = { C, hh };
 
-  const localISO = (ts, off) => new Date((ts + (off == null ? 19800 : off)) * 1000).toISOString().slice(0, 19).replace('T', ' ');
-
-  function axis(title, extra) {
-    return Object.assign({ title: { text: title, font: { size: 11, color: C.muted } }, gridcolor: C.line, zeroline: false,
-      linecolor: '#cfc5b3', tickfont: { size: 11, color: C.muted }, automargin: true }, extra || {});
-  }
-  // stacked small multiples sharing one time axis (never two y-scales on one plot)
-  function stacked(n, titles, gap) {
-    const g = gap || 0.06, h = (1 - g * (n - 1)) / n, L = {};
-    for (let i = 0; i < n; i++) {
-      const top = 1 - i * (h + g);
-      L['yaxis' + (i ? i + 1 : '')] = axis(titles[i], { domain: [top - h, top] });
-    }
-    L.xaxis = axis('', { type: 'date', anchor: 'y' + (n > 1 ? n : ''), showspikes: true, spikemode: 'across', spikecolor: '#9aa39d', spikethickness: 1 });
-    return L;
-  }
-  function base(extra) {
-    return Object.assign({ paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: FONT, margin: { l: 64, r: 18, t: 10, b: 40 },
-      hovermode: 'x unified', hoverlabel: { bgcolor: '#ffffff', bordercolor: '#e3e6e0', font: { family: 'JetBrains Mono, monospace', size: 11, color: C.ink } },
-      legend: { orientation: 'h', y: 1.08, x: 0, font: { size: 11 } } }, extra || {});
-  }
-  const line = (x, y, name, color, o) => Object.assign({ x, y, name, type: 'scatter', mode: 'lines', line: { color, width: 2 },
-    hovertemplate: '%{y:.2f}' }, o || {});
-
-  function header(el, title, tag, sub) {
-    el.innerHTML = `<div class="chart-head"><h3>${title}</h3>${tag === 'wx' ? '<span class="tag tag-wx">Weather data from Open-Meteo</span>' :
-      tag === 'mix' ? '<span class="tag tag-wx">Weather data</span><span class="tag tag-sim">Simulated</span>' : '<span class="tag tag-sim">Simulated</span>'}</div>` +
-      (sub ? `<p class="chart-sub">${sub}</p>` : '');
-    const d = document.createElement('div'); d.className = 'plot tall'; el.appendChild(d); return d;
-  }
-
-  const Charts = {
-    C, localISO,
-    weather(el, run, rows) {
-      const x = run.ts.map(t => localISO(t)), S = run.series;
-      const rx = rows.map(r => localISO(r.ts_utc - 1800)), d = header(el, 'Weather input', 'wx',
-        'Dots: hourly Open-Meteo values (preceding-hour means, placed at mid-hour). Line: the interpolated series the model actually used.');
-      const L = stacked(3, ['Tilted irradiance W/m²', 'Air temperature °C', 'Wind m/s']);
-      Plotly.newPlot(d, [
-        { x: rx, y: rows.map(r => r.gti_wm2), name: 'GTI (hourly data)', mode: 'markers', type: 'scatter', marker: { color: C.wx, size: 8, line: { color: '#ffffff', width: 2 } }, hovertemplate: '%{y:.0f}' },
-        line(x, S.gti, 'GTI used by model', C.wx, { line: { color: C.wx, width: 1.5, dash: 'dot' }, hovertemplate: '%{y:.0f}' }),
-        { x: rows.map(r => localISO(r.ts_utc)), y: rows.map(r => r.ghi_wm2), name: 'GHI (hourly data)', mode: 'markers', type: 'scatter', marker: { color: '#a99be6', size: 6, symbol: 'diamond' }, hovertemplate: '%{y:.0f}', visible: 'legendonly' },
-        { x: rows.map(r => localISO(r.ts_utc)), y: rows.map(r => r.temp_c), name: 'Temperature', mode: 'lines+markers', type: 'scatter', yaxis: 'y2', line: { color: C.wx, width: 2, dash: 'dash' }, marker: { size: 6 }, hovertemplate: '%{y:.1f}' },
-        { x: rows.map(r => localISO(r.ts_utc)), y: rows.map(r => r.wind_ms), name: 'Wind', mode: 'lines+markers', type: 'scatter', yaxis: 'y3', line: { color: '#9a87e8', width: 2, dash: 'dash' }, marker: { size: 5 }, hovertemplate: '%{y:.1f}' }
-      ], Object.assign(base(), L), CFG);
-    },
-    pv(el, run) {
-      const x = run.ts.map(t => localISO(t)), S = run.series;
-      const d = header(el, 'PV array and MPPT', 'sim', 'Available = true maximum power of the curve at that minute. Harvested = what the P&O tracker actually drew. The gap during the afternoon is curtailment when the battery is full.');
-      const L = stacked(3, ['Power W', 'PV voltage V', 'PV current A']);
-      Plotly.newPlot(d, [
-        line(x, S.pvAvail, 'Available at MPP', C.pv, { line: { color: C.pv, width: 1.5, dash: 'dot' }, hovertemplate: '%{y:.1f} W' }),
-        line(x, S.pvP, 'Harvested', C.pv, { fill: 'tozeroy', fillcolor: 'rgba(217,138,11,.14)', hovertemplate: '%{y:.1f} W' }),
-        line(x, S.curtail, 'Curtailed', C.loss, { line: { color: C.loss, width: 1.5 }, hovertemplate: '%{y:.1f} W' }),
-        line(x, S.pvV, 'V_pv', C.ink, { yaxis: 'y2', hovertemplate: '%{y:.2f} V' }),
-        line(x, S.pvI, 'I_pv', C.ink, { yaxis: 'y3', line: { color: '#55605a', width: 2 }, hovertemplate: '%{y:.2f} A' })
-      ], Object.assign(base(), L), CFG);
-    },
-    buck(el, run) {
-      const x = run.ts.map(t => localISO(t)), S = run.series;
-      const d = header(el, 'Synchronous PWM buck converter', 'sim', 'Duty cycle from volt-second balance with conduction drops; mean inductor current and peak-to-peak ripple from the averaged model.');
-      const L = stacked(3, ['Duty cycle D', 'Inductor current A', 'Converter loss W']);
-      const dd = S.duty.map(v => v > 0 ? v : null);
-      Plotly.newPlot(d, [
-        line(x, dd, 'Duty cycle', C.bat, { hovertemplate: '%{y:.4f}' }),
-        line(x, S.iL.map(v => v > 0 ? v : null), 'Mean I_L', C.ink, { yaxis: 'y2', hovertemplate: '%{y:.2f} A' }),
-        line(x, S.ripple.map(v => v > 0 ? v : null), 'Ripple ΔI_L (p-p)', '#7d877f', { yaxis: 'y2', line: { color: '#7d877f', width: 1.5, dash: 'dot' }, hovertemplate: '%{y:.2f} A' }),
-        line(x, S.buckLoss, 'Loss', C.loss, { yaxis: 'y3', hovertemplate: '%{y:.2f} W' })
-      ], Object.assign(base(), L), CFG);
-    },
-    battery(el, run) {
-      const x = run.ts.map(t => localISO(t)), S = run.series, b = run.params.battery;
-      const d = header(el, 'Battery and charge controller', 'sim', `LiFePO4 ${b.Ncell}S ${b.Ah} Ah. Positive current/power = charging. SOC limits ${b.socMin}% (disconnect) to ${b.socMax}%.`);
-      const L = stacked(3, ['State of charge %', 'Terminal voltage V', 'Current A']);
-      Plotly.newPlot(d, [
-        line(x, S.soc, 'SOC', C.bat, { fill: 'tozeroy', fillcolor: 'rgba(0,147,106,.10)', hovertemplate: '%{y:.2f} %' }),
-        line(x, S.batV, 'V terminal (= DC bus)', C.ink, { yaxis: 'y2', hovertemplate: '%{y:.2f} V' }),
-        line(x, S.batOCV, 'Open-circuit voltage', '#7d877f', { yaxis: 'y2', line: { color: '#7d877f', width: 1.5, dash: 'dot' }, hovertemplate: '%{y:.2f} V' }),
-        line(x, S.batI, 'Current', C.bat, { yaxis: 'y3', hovertemplate: '%{y:.2f} A' })
-      ], Object.assign(base(), L, { shapes: [
-        { type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: b.socMin, y1: b.socMin, line: { color: C.loss, width: 1, dash: 'dash' } },
-        { type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: b.socMax, y1: b.socMax, line: { color: C.muted, width: 1, dash: 'dash' } }] }), CFG);
-    },
-    flow(el, run) {
-      const x = run.ts.map(t => localISO(t)), S = run.series;
-      const d = header(el, 'Power flow', 'sim', 'Top: who supplies the AC load (stacked). Bottom: DC bus, buck output into the bus and battery terminal power (+ charge / − discharge).');
-      const L = stacked(2, ['AC power W', 'DC power W'], 0.1);
-      const buckOut = S.pvP.map((p, i) => p - S.buckLoss[i]);
-      Plotly.newPlot(d, [
-        line(x, S.invAC, 'From inverter', C.bat, { stackgroup: 'ac', line: { color: C.bat, width: 0.5 }, fillcolor: 'rgba(0,147,106,.55)', hovertemplate: '%{y:.0f} W' }),
-        line(x, S.grid, 'From grid', C.grid, { stackgroup: 'ac', line: { color: C.grid, width: 0.5 }, fillcolor: 'rgba(47,111,208,.5)', hovertemplate: '%{y:.0f} W' }),
-        line(x, S.unserved, 'Unserved', C.loss, { stackgroup: 'ac', line: { color: C.loss, width: 0.5 }, fillcolor: 'rgba(212,85,60,.55)', hovertemplate: '%{y:.0f} W' }),
-        line(x, S.load, 'AC load demand', C.ink, { line: { color: C.ink, width: 1.5, dash: 'dot' }, hovertemplate: '%{y:.0f} W' }),
-        line(x, buckOut, 'Buck output', C.pv, { yaxis: 'y2', hovertemplate: '%{y:.0f} W' }),
-        line(x, S.batP, 'Battery terminal', C.bat, { yaxis: 'y2', hovertemplate: '%{y:.0f} W' }),
-        line(x, S.invDC, 'Inverter DC input', C.ink, { yaxis: 'y2', line: { color: C.ink, width: 1.5 }, hovertemplate: '%{y:.0f} W' })
-      ], Object.assign(base(), L), CFG);
-    },
-    efficiency(el, run) {
-      const x = run.ts.map(t => localISO(t)), S = run.series;
-      const d = header(el, 'Conversion efficiency', 'sim', 'Instantaneous efficiencies; blank where the stage is idle. MPPT tracking is omitted while curtailing (that is deliberate, not a tracking loss).');
-      const L = stacked(1, ['Efficiency %']);
-      Plotly.newPlot(d, [
-        line(x, S.mpptEff, 'MPPT tracking', C.pv, { hovertemplate: '%{y:.2f} %' }),
-        line(x, S.buckEff, 'Buck converter', C.bat, { hovertemplate: '%{y:.2f} %' }),
-        line(x, S.invEff, 'Inverter', C.grid, { hovertemplate: '%{y:.2f} %' })
-      ], Object.assign(base(), L, { yaxis: axis('Efficiency %', { range: [80, 100.5] }) }), CFG);
-    },
-    balance(el, run) {
-      const E = run.energy, B = run.balance, k = v => v / 1000;
-      el.innerHTML = `<div class="chart-head"><h3>Energy balance for the run</h3><span class="tag tag-sim">Simulated</span></div>
-        <p class="chart-sub">Flows in kWh. Battery net = stored chemical energy change (negative = drawn down).</p><div class="plot"></div><div class="bal"></div>`;
-      const d = el.querySelector('.plot');
-      // sources on the left, sinks on the right; battery split into its discharge (source) and charge (sink) terminal energy
-      const labels = ['PV harvested', 'Battery discharge', 'Grid', 'DC bus', 'Inverter', 'AC load', 'Battery charge', 'Conversion losses', 'Unserved'];
-      const src = [], dst = [], val = [], col = [];
-      const add = (a, b, v, c) => { if (v > 1e-6) { src.push(a); dst.push(b); val.push(+k(v).toFixed(4)); col.push(c); } };
-      add(0, 3, E.buckOut, 'rgba(217,138,11,.45)'); add(0, 7, E.buckLoss, 'rgba(212,85,60,.35)');
-      add(1, 3, E.batDischarge, 'rgba(0,147,106,.40)'); add(3, 6, E.batCharge, 'rgba(0,147,106,.40)');
-      add(3, 4, E.invIn, 'rgba(24,33,28,.22)'); add(4, 5, E.invOut, 'rgba(0,147,106,.45)'); add(4, 7, E.invLoss, 'rgba(212,85,60,.35)');
-      add(2, 5, E.grid, 'rgba(47,111,208,.45)'); add(8, 5, E.unserved, 'rgba(212,85,60,.55)');
-      Plotly.newPlot(d, [{ type: 'sankey', arrangement: 'snap', valueformat: '.3f', valuesuffix: ' kWh',
-        node: { label: labels, pad: 18, thickness: 16, color: [C.pv, C.bat, C.grid, '#1e5a45', C.ink, '#55605a', C.bat, C.loss, C.loss], line: { width: 0 } },
-        link: { source: src, target: dst, value: val, color: col } }], base({ margin: { l: 10, r: 10, t: 10, b: 10 } }), CFG);
-      el.querySelector('.chart-sub').textContent = 'Terminal energy flows in kWh. Battery internal losses and the stored-energy change are in the table below.';
-      const row = (l, v, cls) => `<tr class="${cls || ''}"><td>${l}</td><td>${v.toFixed(4)} kWh</td></tr>`;
-      el.querySelector('.bal').innerHTML = `<table class="bal-table">
-        ${row('PV energy available at MPP', k(E.pvAvail))}
-        ${row('  – lost to MPPT tracking', k(E.mpptLoss))}${row('  – curtailed (battery full / limit)', k(E.curtail))}
-        ${row('PV energy harvested (input 1)', k(E.pv))}${row('Grid energy to load (input 2)', k(E.grid))}${row('Unserved demand (input 3, if grid off)', k(E.unserved))}
-        ${row('AC load served (output)', k(E.load))}
-        ${row('Buck converter losses', k(E.buckLoss))}${row('Battery losses (I²R + coulombic)', k(E.batLossR + E.batLossC))}${row('Inverter losses', k(E.invLoss))}
-        ${row('Battery stored energy change', k(E.dChem))}
-        <tr class="tot"><td>Residual: inputs − output − losses − storage</td><td>${B.residual.toExponential(2)} Wh</td></tr></table>`;
-    },
-    losses(el, run) {
-      // Loss diagram in the spirit of PVsyst / Sandia waterfall analyses, built only from this run's energy accounts.
-      const E = run.energy, k = v => v / 1000;
-      const steps = [
-        ['Rated array × irradiance', k(E.nominal), 'absolute'],
-        ['Soiling', -k(E.nominal - E.afterSoil), 'relative'],
-        ['Temperature & low light', -k(E.afterSoil - E.pvAvail), 'relative'],
-        ['MPPT tracking', -k(E.mpptLoss), 'relative'],
-        ['Curtailed (battery full)', -k(E.curtail), 'relative'],
-        ['PV harvested', k(E.pv), 'total'],
-        ['Buck converter', -k(E.buckLoss), 'relative'],
-        ['Battery losses', -k(E.batLossR + E.batLossC), 'relative'],
-        [E.dChem >= 0 ? 'Stored in battery' : 'Drawn from battery', -k(E.dChem), 'relative'],
-        ['Inverter', -k(E.invLoss), 'relative'],
-        ['AC delivered by the system', k(E.invOut), 'total']];
-      const d = header(el, 'Where the energy goes', 'sim', 'Loss diagram for the run, in kWh. Starts from the array rating times the irradiation on the array and ends at the AC energy the inverter delivered. Every bar is an energy account from the simulation; the chain closes exactly.');
-      d.classList.remove('tall'); d.style.height = '440px';
-      Plotly.newPlot(d, [{ type: 'waterfall', orientation: 'v', x: steps.map(s => s[0]), y: steps.map(s => s[1]), measure: steps.map(s => s[2]),
-        text: steps.map(s => (s[1] >= 0 && s[2] === 'relative' ? '+' : '') + s[1].toFixed(3)), textposition: 'outside', textfont: { family: 'JetBrains Mono, monospace', size: 11 },
-        connector: { line: { color: '#cfc5b3', width: 1, dash: 'dot' } },
-        increasing: { marker: { color: C.bat } }, decreasing: { marker: { color: C.loss } }, totals: { marker: { color: C.pv } },
-        hovertemplate: '%{x}: %{y:.3f} kWh<extra></extra>' }],
-        Object.assign(base({ hovermode: 'closest', showlegend: false, margin: { l: 64, r: 18, t: 20, b: 110 } }), { yaxis: axis('kWh'), xaxis: axis('', { tickangle: -30 }) }), CFG);
-      const closure = E.invOut - (E.pv - E.buckLoss - E.batLossR - E.batLossC - E.dChem - E.invLoss);
-      const p = document.createElement('p'); p.className = 'chart-sub'; p.textContent = `Closure check: delivered − (harvested − all losses − storage) = ${closure.toExponential(2)} Wh.`; el.appendChild(p);
-    },
-    iv(el, run, idx) {
-      const P = run.params, pv = new GGEngine.PVArray(P.pv), S = run.series;
-      const G = S.gti[idx] * (1 - P.pv.soilingPct / 100), Tc = S.tcell[idx];
-      el.innerHTML = `<div class="chart-head"><h3>I–V and P–V curves</h3><span class="tag tag-sim">Simulated</span></div>
-        <p class="chart-sub">At <b>${localISO(run.ts[idx])}</b>: ${G.toFixed(0)} W/m² on cells, cell temperature ${Tc.toFixed(1)} °C. Drag the slider to move through the run.</p>
-        <input type="range" min="0" max="${run.ts.length - 1}" value="${idx}" class="iv-slider" style="width:100%;accent-color:#1e5a45"><div class="plot tall"></div>`;
-      const d = el.querySelector('.plot');
-      if (G < 1) { d.innerHTML = '<div class="empty-chart muted">No irradiance at this moment (night), so the array produces no current.</div>'; }
-      else {
-        const s = pv.state(G, Tc), cv = pv.curve(s, 160), m = pv.mpp(s);
-        const L = { xaxis: axis('Array voltage V', { anchor: 'y2' }), yaxis: axis('Current A', { domain: [0.55, 1] }), yaxis2: axis('Power W', { domain: [0, 0.45] }) };
-        Plotly.newPlot(d, [
-          { x: cv.V, y: cv.I, name: 'I–V', type: 'scatter', mode: 'lines', line: { color: C.ink, width: 2 }, hovertemplate: '%{x:.1f} V, %{y:.2f} A' },
-          { x: cv.V, y: cv.P, name: 'P–V', type: 'scatter', mode: 'lines', yaxis: 'y2', line: { color: C.pv, width: 2 }, hovertemplate: '%{x:.1f} V, %{y:.1f} W' },
-          { x: [m.V], y: [m.P], name: 'True MPP', yaxis: 'y2', mode: 'markers', type: 'scatter', marker: { size: 12, color: '#ffffff', line: { color: C.pv, width: 3 } }, hovertemplate: 'MPP %{x:.1f} V, %{y:.1f} W' },
-          { x: [S.pvV[idx]], y: [S.pvP[idx]], name: 'Operating point', yaxis: 'y2', mode: 'markers', type: 'scatter', marker: { size: 9, color: C.bat }, hovertemplate: 'Op %{x:.1f} V, %{y:.1f} W' }
-        ], Object.assign(base({ hovermode: 'closest' }), L), CFG);
-      }
-      el.querySelector('.iv-slider').addEventListener('input', e => Charts.iv(el, run, +e.target.value));
-    },
-    switching(el, r) {
-      el.innerHTML = `<div class="chart-head"><h3>Switching waveforms (last 6 periods)</h3><span class="tag tag-sim">Simulated</span></div><div class="plot tall" style="height:520px"></div>`;
-      const d = el.querySelector('.plot'), w = r.wave;
-      const L = stacked(4, ['Gate', 'Inductor current A', 'PV voltage V', 'Output voltage V'], 0.05);
-      L.xaxis = axis('Time ms', { anchor: 'y4' });
-      Plotly.newPlot(d, [
-        line(w.t, w.gate, 'Q1 gate (PWM)', C.pv, { line: { color: C.pv, width: 1.5, shape: 'hv' }, hovertemplate: '%{y}' }),
-        line(w.t, w.iL, 'i_L', C.bat, { yaxis: 'y2', hovertemplate: '%{y:.3f} A' }),
-        line(w.t, w.vpv, 'v_pv', C.ink, { yaxis: 'y3', hovertemplate: '%{y:.3f} V' }),
-        line(w.t, w.vo, 'v_out', C.grid, { yaxis: 'y4', hovertemplate: '%{y:.3f} V' })
-      ], Object.assign(base(), L, { yaxis: axis('Gate', { domain: L.yaxis.domain, range: [-0.15, 1.15], tickvals: [0, 1] }) }), CFG);
-    }
+  // the day at a glance, used as the time slider's track
+  V.track = (run, w, h) => {
+    const S = run.series, k = Math.max(1, Math.round(run.ts.length / 480)), t = thin(run.ts, k), pv = thin(S.pvP, k), ld = thin(S.load, k), gr = thin(S.grid, k), t0 = run.ts[0], t1 = run.ts[run.ts.length - 1];
+    const m = Math.max(400, ...pv, ...ld) * 1.08, X = x => (x - t0) / (t1 - t0) * w, Y = y => h - y / m * (h - 3);
+    const area = a => path(t, a, X, Y) + `L${w} ${h}L0 ${h}Z`;
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true"><path d="${area(pv)}" fill="${C.solar}" opacity=".88"/><path d="${area(gr)}" fill="${C.grid}" opacity=".9"/><path d="${path(t, ld, X, Y)}" fill="none" stroke="${C.ac}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
   };
-  window.GGCharts = Charts;
+  // one line or area with a dot at "now"
+  V.day = (run, key, i, o) => {
+    const w = o.w || 340, h = o.h || 150, S = run.series[key], k = Math.max(1, Math.round(S.length / 240)), t = thin(run.ts, k), y = thin(S, k), t0 = t[0], t1 = t[t.length - 1], b = 18, mx = o.max || Math.max(...y) * 1.1 || 1, mn = o.min || 0;
+    const X = x => (x - t0) / (t1 - t0) * w, Y = v => h - b - (v - mn) / (mx - mn) * (h - b - 6); let g = '';
+    for (const l of o.lines || []) g += `<line x1="0" x2="${w}" y1="${n1(Y(l[0]))}" y2="${n1(Y(l[0]))}" stroke="${C.soft}" stroke-dasharray="3 4"/><text x="2" y="${n1(Y(l[0]) - 5)}">${l[1]}</text>`;
+    const days = (t1 - t0) / 86400 > 1.5; for (const q of days ? [] : [6, 12, 18]) g += `<text x="${n1(X(t0 + q * 3600))}" y="${h - 3}" text-anchor="middle">${q === 12 ? 'noon' : q === 6 ? '6 am' : '6 pm'}</text>`;
+    return svg(w, h, `<path d="${path(t, y, X, Y)}L${w} ${h - b}L0 ${h - b}Z" fill="${o.color}" opacity=".16"/><path d="${path(t, y, X, Y)}" fill="none" stroke="${o.color}" stroke-width="2.2"/>${g}<line x1="${n1(X(run.ts[i]))}" x2="${n1(X(run.ts[i]))}" y1="4" y2="${h - b}" stroke="${C.ink}" opacity=".35"/><circle cx="${n1(X(run.ts[i]))}" cy="${n1(Y(run.series[key][i]))}" r="5.5" fill="${o.color}" stroke="#fff" stroke-width="2"/>`, o.label);
+  };
+  // the power hill that the MPPT climbs
+  V.hill = (curve, v, p, mpp, w = 340, h = 170) => { const mV = curve.V[curve.V.length - 1] * 1.02 || 1, mP = Math.max(...curve.P) * 1.16 || 1, X = x => x / mV * w, Y = y => h - 20 - y / mP * (h - 30);
+    return svg(w, h, `<path d="${path(curve.V, curve.P, X, Y)}L${n1(X(mV))} ${h - 20}L0 ${h - 20}Z" fill="${C.solar}" opacity=".16"/><path d="${path(curve.V, curve.P, X, Y)}" fill="none" stroke="${C.solar}" stroke-width="2.4"/><line x1="${n1(X(mpp.V))}" x2="${n1(X(mpp.V))}" y1="${n1(Y(mpp.P))}" y2="${h - 20}" stroke="${C.soft}" stroke-dasharray="3 4"/><text x="${n1(X(mpp.V))}" y="${n1(Y(mpp.P) - 9)}" text-anchor="middle">best point</text><circle id="hillDot" cx="${n1(X(v))}" cy="${n1(Y(p))}" r="7" fill="${C.ink}" stroke="#fff" stroke-width="2"/><text x="0" y="${h - 4}">0 V</text><text x="${w}" y="${h - 4}" text-anchor="end">${Math.round(mV)} V</text>`, 'Panel power against voltage'); };
+  V.pwm = (D, ph, vin, vout, w = 340, h = 146) => { // on-off pulses in, steady level out
+    const T = w / 4, y1 = 14, y0 = h - 24, Yo = y0 - (vout / vin) * (y0 - y1); let d = '', a = ''; for (let k = -1; k < 6; k++) { const x = k * T - ph * T; d += `${k === -1 ? 'M' : 'L'}${n1(x)} ${y0}L${n1(x)} ${y1}L${n1(x + D * T)} ${y1}L${n1(x + D * T)} ${y0}`; a += `<rect x="${n1(x)}" y="${y1}" width="${n1(D * T)}" height="${y0 - y1}" fill="${C.solar}" opacity=".18"/>`; }
+    return svg(w, h, `${a}<path d="${d}" fill="none" stroke="${C.solar}" stroke-width="2"/><line x1="0" x2="${w}" y1="${n1(Yo)}" y2="${n1(Yo)}" stroke="${C.bat}" stroke-width="3"/><text x="2" y="${h - 6}">switch on ${Math.round(D * 100)}% of the time</text><text x="${w}" y="${h - 6}" text-anchor="end">average = ${vout.toFixed(1)} V</text>`, 'Pulses averaging to a lower voltage'); };
+  V.sine = (ph, on, w = 340, h = 146) => { const xs = [], ys = [], m = h / 2 - 8; for (let i = 0; i <= 120; i++) { xs.push(i / 120 * w); ys.push(on ? Math.sin(i / 120 * 12.566 - ph) : 0); } return svg(w, h, `<line x1="0" x2="${w}" y1="${m}" y2="${m}" stroke="${C.line}"/><path d="${path(xs, ys, x => x, y => m - y * (m - 8))}" fill="none" stroke="${C.ac}" stroke-width="3"/><text x="0" y="${h - 4}">${on ? '230 V, 50 waves every second' : 'inverter is resting'}</text>`, 'Alternating current wave'); };
+
+  // hourly energy split: which source served the home. Battery share = the part of the inverter's input the battery supplied.
+  V.hours = run => { const S = run.series, h = run.params.sim.dtSec / 3600, out = []; for (let i = 0; i < run.ts.length; i++) { const k = Math.floor((run.ts[i] - run.ts[0]) / 3600); const o = out[k] || (out[k] = { ts: run.ts[0] + k * 3600, sun: 0, bat: 0, grid: 0, uns: 0, load: 0 }); const fb = S.invDC[i] > 0 ? clamp(-S.batP[i] / S.invDC[i], 0, 1) : 0; o.sun += S.invAC[i] * (1 - fb) * h; o.bat += S.invAC[i] * fb * h; o.grid += S.grid[i] * h; o.uns += S.unserved[i] * h; o.load += S.load[i] * h; } return out; };
+  const SER = [['sun', 'From the sun', C.solar], ['bat', 'From the battery', C.bat], ['grid', 'From the grid', C.grid], ['uns', 'No power', '#9aa9a5']];
+  V.SER = SER;
+  V.stack = (run, w, h, now) => { let H = V.hours(run); const multi = H.length > 24; if (multi && H.length > 72) { const q = []; for (let i = 0; i < H.length; i += 3) { const o = { ts: H[i].ts, sun: 0, bat: 0, grid: 0, uns: 0, load: 0 }; H.slice(i, i + 3).forEach(x => { for (const k in x) if (k !== 'ts') o[k] += x[k]; }); q.push(o); } H = q; }
+    const L = 44, B = 24, T = 8, mx = Math.max(...H.map(o => o.load)) * 1.08 || 1, step = mx > 900 ? 400 : mx > 400 ? 200 : 100, bw = (w - L) / H.length, Y = v => h - B - v / mx * (h - B - T); let g = '';
+    for (let v = 0; v <= mx; v += step) g += `<line x1="${L}" x2="${w}" y1="${n1(Y(v))}" y2="${n1(Y(v))}" stroke="${C.line}"/><text x="${L - 7}" y="${n1(Y(v) + 4)}" text-anchor="end">${v}</text>`;
+    H.forEach((o, i) => { let y = h - B; const x = L + i * bw + 1.5, ww = Math.max(2, bw - 3); const vis = SER.filter(s => o[s[0]] > .4); vis.forEach((s, j) => { const hh2 = o[s[0]] / mx * (h - B - T), top = j === vis.length - 1, r = top ? Math.min(4, ww / 2, hh2) : 0, a = y - hh2, b = y - (j ? 1.5 : 0); if (b - a > .3) g += `<path d="M${n1(x)} ${n1(b)}V${n1(a + r)}q0 ${-r} ${r} ${-r}H${n1(x + ww - r)}q${r} 0 ${r} ${r}V${n1(b)}Z" fill="${s[2]}"/>`; y -= hh2; }); const hr = (o.ts + IST) % 86400 / 3600; if (multi ? hr < .1 : i % (w < 480 ? 6 : 3) === 0) g += `<text x="${n1(x)}" y="${h - 6}">${multi ? new Date((o.ts + IST) * 1000).toUTCString().slice(5, 11) : hr === 0 ? 'midnight' : hr === 12 ? 'noon' : hr < 12 ? hr + ' am' : hr - 12 + ' pm'}</text>`; g += `<rect class="hit" data-i="${i}" x="${n1(L + i * bw)}" y="0" width="${n1(bw)}" height="${h - B}" fill="transparent"/>`; });
+    return { html: svg(w, h, g, 'Energy used by the home each hour, by source, in watt-hours'), H, L, bw }; };
+  V.legend = keys => `<ul class="legend">${SER.filter(s => keys.includes(s[0])).map(s => `<li><i style="background:${s[2]}"></i>${s[1]}</li>`).join('')}</ul>`;
+  window.Viz = V;
+
+  // ------------------------------------------------------------------ Plotly (loaded only when a graph is opened)
+  let loading; const G = {}; window.Graphs = G;
+  const DARK = { solar: '#d08c14', bat: '#2ba87f', ac: '#5b8df0', grid: '#e55a4e', wx: '#a883d8', ink: '#eef8f4', bar: '#6f938a', gx: '#ffffff17', gy: '#ffffff21', tip: '#06231f' }, LIGHT = Object.assign({}, C, { bar: '#b9c7c3', gx: '#edf2f0', gy: '#e4ebe8', tip: '#ffffff' }); const D = Object.assign({}, DARK); // checked for colour-blind separation on the dark page
+  G.theme = light => Object.assign(D, light ? LIGHT : DARK);
+  G.load = () => window.Plotly ? Promise.resolve() : loading || (loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/plotly-basic.min.js'; s.onload = ok; s.onerror = () => { loading = null; no(new Error('The graph library did not load.')); }; document.head.append(s); }));
+  const lay = (y, extra) => Object.assign({ margin: { l: 62, r: 16, t: 10, b: 38 }, font: { family: 'Anek Latin, sans-serif', size: 14, color: D.ink }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', hoverlabel: { bgcolor: D.tip, bordercolor: D.gy, font: { color: D.ink } }, hovermode: 'x unified', legend: innerWidth < 700 ? { orientation: 'h', y: -.16, x: 0, font: { size: 12 } } : { orientation: 'h', y: 1.12, x: 0 }, xaxis: { gridcolor: D.gx, zeroline: false }, yaxis: { title: { text: y }, gridcolor: D.gy, zeroline: false } }, extra);
+  const L = (x, y, name, color, o = {}) => Object.assign({ x, y, name, type: 'scatter', mode: 'lines', line: { color, width: 2, dash: o.dash }, fill: o.fill, fillcolor: o.fill ? color + '2b' : undefined }, o.x);
+  const two = (a, b, ya, yb) => ({ grid: { rows: 2, columns: 1, pattern: 'coupled', ygap: .16 }, yaxis: { title: { text: ya }, gridcolor: D.gy }, yaxis2: { title: { text: yb }, gridcolor: D.gy } });
+  const Q = (t) => (t.yaxis = 'y2', t);
+  G.list = {
+    weather: ['Weather in', 'Input data from Open-Meteo. Everything in the other graphs is worked out from this.', (r, t, S) => [[L(t, S.gti, 'Sunlight on the panels', D.wx, { fill: 'tozeroy' }), Q(L(t, S.tamb, 'Air temperature', D.wx, { dash: 'dot' })), Q(L(t, S.tcell, 'Panel temperature (simulated)', D.grid))], lay('W/m²', two(0, 0, 'Sunlight, W/m²', '°C'))]],
+    power: ['Power flow', 'Power through each part, minute by minute.', (r, t, S) => [[L(t, S.pvP, 'Solar', D.solar, { fill: 'tozeroy' }), L(t, S.load, 'Home use', D.ac), L(t, S.batP, 'Battery (+ charging)', D.bat), L(t, S.grid, 'Grid', D.grid)], lay('W')]],
+    mppt: ['Panels and MPPT', 'Voltage and current that the tracker chose, and how close it came to the true best point.', (r, t, S) => [[L(t, S.pvV, 'Panel voltage', D.solar), Q(L(t, S.pvI, 'Panel current', D.ac))], lay('V', two(0, 0, 'V', 'A'))]],
+    buck: ['Buck converter', 'Duty cycle and coil current.', (r, t, S) => [[L(t, S.duty, 'Duty cycle', D.solar), Q(L(t, S.iL, 'Coil current', D.bat))], lay('', two(0, 0, 'Duty cycle', 'A'))]],
+    battery: ['Battery', 'Charge level and terminal voltage.', (r, t, S) => [[L(t, S.soc, 'Charge level', D.bat, { fill: 'tozeroy' }), Q(L(t, S.batV, 'Terminal voltage', D.ac))], lay('%', two(0, 0, 'Charge, %', 'V'))]],
+    eff: ['Efficiency', 'Useful power out divided by power in, for each stage.', (r, t, S) => [[L(t, S.mpptEff, 'MPPT tracking', D.solar), L(t, S.buckEff, 'Buck converter', D.bat), L(t, S.invEff, 'Inverter', D.ac)], lay('%', { yaxis: { title: { text: '%' }, range: [60, 101], gridcolor: D.gy } })]],
+    loss: ['Where the energy went', 'From the sunlight the panels are rated for, down to what the home received.', (r) => { const E = r.energy, k = x => +(x / 1000).toFixed(3); const s = [['Rated for this sunlight', k(E.nominal)], ['Dust', k(E.nominal - E.afterSoil)], ['Heat and low light', k(E.afterSoil - E.pvAvail)], ['Battery full, not used', k(E.curtail)], ['MPPT tracking', k(E.mpptLoss)], ['Buck converter', k(E.buckLoss)], ['Battery', k(E.batLossR + E.batLossC)], ['Inverter', k(E.invLoss)], ['Delivered to the home', k(E.invOut)]].reverse(); return [[{ type: 'bar', orientation: 'h', y: s.map(a => a[0]), x: s.map(a => a[1]), text: s.map(a => a[1].toFixed(2) + ' kWh'), textposition: 'outside', cliponaxis: false, marker: { color: s.map(a => /Rated/.test(a[0]) ? D.solar : /Deliv/.test(a[0]) ? D.ac : D.bar) }, hoverinfo: 'y+text' }], lay('', { hovermode: 'closest', margin: { l: 190, r: 80, t: 10, b: 38 }, xaxis: { title: { text: 'kWh' }, gridcolor: D.gx }, yaxis: { automargin: true } })]; }]
+  };
+  G.draw = async (el, key, run) => { await G.load(); const S = run.series, t = run.ts.map(x => new Date((x + IST) * 1000).toISOString().slice(0, 19)); const [d, l] = G.list[key][2](run, t, S); d.forEach(gap); await Plotly.react(el, d, l, { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['lasso2d', 'select2d'] }); };
+  const gap = x => { if (x.name) x.name += '\u2003'; }; // room between the names in the legend
+  G.plain = async (el, d, l) => { await G.load(); d.forEach(gap); await Plotly.react(el, d, lay('', l), { responsive: true, displayModeBar: false }); }; G.line = L; G.C = D;
 })();

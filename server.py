@@ -100,15 +100,16 @@ def fetch_open_meteo(lat, lon, tilt, azimuth, start, end):
         base, source = "https://archive-api.open-meteo.com/v1/archive", "archive"
     q = {
         "latitude": lat, "longitude": lon, "tilt": tilt, "azimuth": azimuth,
-        "hourly": ",".join(HOURLY_VARS), "timezone": "Asia/Kolkata",
+        "hourly": ",".join(HOURLY_VARS), "timezone": "UTC",
         "timeformat": "unixtime", "wind_speed_unit": "ms",
-        # Hourly radiation is labelled at the END of its hour, so the 23:00-24:00 hour of the last
-        # day is stamped 00:00 of the next day: request one extra day so that row is stored too.
-        "start_date": start,
-        "end_date": (d1 + dt.timedelta(days=1)).isoformat() if d1 + dt.timedelta(days=1) <= today + dt.timedelta(days=15) else end,
+        # Open-Meteo's hours are UTC hours. India is UTC+5:30, so an hour ends at half past in local
+        # time. (Asking for Asia/Kolkata relabels the hours to the full hour, 30 minutes early.)
+        # One extra UTC day on each side covers the whole local day.
+        "start_date": (d0 - dt.timedelta(days=1)).isoformat(),
+        "end_date": min(d1 + dt.timedelta(days=1), today + dt.timedelta(days=15)).isoformat(),
     }
     url = base + "?" + urllib.parse.urlencode(q)
-    req = urllib.request.Request(url, headers={"User-Agent": "GramGrid-microgrid-sim/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "GramGrid/11"})
     fetched = now_utc()
     con = db()
     try:
@@ -152,10 +153,10 @@ def fetch_open_meteo(lat, lon, tilt, azimuth, start, end):
 
 
 def local_day_bounds(start, end):
-    """Unix bounds so that hourly rows ending 01:00..24:00 local of each day are included."""
+    """Unix bounds for local days, with one neighbouring hourly row on each side."""
     d0 = dt.datetime.combine(dt.date.fromisoformat(start), dt.time(0), IST)
     d1 = dt.datetime.combine(dt.date.fromisoformat(end) + dt.timedelta(days=1), dt.time(0), IST)
-    return int(d0.timestamp()) + 3600, int(d1.timestamp())
+    return int(d0.timestamp()) - 1800, int(d1.timestamp()) + 5400
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -204,9 +205,10 @@ class Handler(SimpleHTTPRequestHandler):
                     """SELECT ts_utc, ts_local, ghi_wm2, dni_wm2, dhi_wm2, gti_wm2, temp_c, wind_ms, cloud_pct,
                               source_api, fetched_at FROM weather
                        WHERE latitude=? AND longitude=? AND tilt=? AND azimuth=? AND ts_utc BETWEEN ? AND ?
+                         AND ts_utc % 3600 = 0  -- skips rows stored by older versions with shifted hours
                        ORDER BY ts_utc""", (lat, lon, tilt, az, t0, t1))]
                 con.close()
-                return self.send_json({"rows": rows, "expected_rows": (t1 - t0) // 3600 + 1})
+                return self.send_json({"rows": rows, "expected_rows": (t1 - t0) // 3600})
             if path == "/api/weather/coverage":
                 con = db()
                 rows = [dict(r) for r in con.execute(

@@ -11,7 +11,7 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.GGEngine = factory();
+  else { root.GGEngine = factory(); root.GGEngine.factorySource = factory.toString(); }  // source text lets jobs.js start a worker without a server
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
@@ -318,19 +318,23 @@
   // value is placed at the hour mid-point (t - 30 min) before linear
   // interpolation. Temperature/wind are instantaneous values at t.
   // ------------------------------------------------------------------
-  function buildInputSeries(weather, dtSec) {
+  // win = { t0, t1 } (unix seconds) simulates exactly that window; rows outside it are
+  // only used as interpolation neighbours. Without it the hours the rows cover are run.
+  function buildInputSeries(weather, dtSec, win) {
     const rows = weather.slice().sort((a, b) => a.ts - b.ts);
     if (rows.length < 2) throw new Error('Need at least 2 hourly weather rows to simulate.');
     const tG = rows.map(r => r.ts - 1800), G = rows.map(r => Math.max(0, r.gti));
     const tT = rows.map(r => r.ts), T = rows.map(r => r.temp_c), W = rows.map(r => r.wind_ms == null ? 0 : r.wind_ms);
-    const t0 = rows[0].ts - 3600, t1 = rows[rows.length - 1].ts;   // simulate the hours the data covers
+    const t0 = win && win.t0 != null ? win.t0 : rows[0].ts - 3600;
+    const t1 = win && win.t1 != null ? win.t1 : rows[rows.length - 1].ts;
+    if (rows[0].ts - 3600 > t0 || rows[rows.length - 1].ts < t1) throw new Error('The weather data does not cover this whole period.');
     const out = [];
     for (let t = t0; t < t1; t += dtSec) {
       const tm = t + dtSec / 2;
       out.push({ ts: t, gti: Math.max(0, interp(tG, G, tm)), temp: interp(tT, T, tm), wind: interp(tT, W, tm) });
     }
     // energy check of the interpolation vs the hourly means
-    const eData = G.reduce((s, g) => s + g, 0);                      // Wh/m^2 (1 h each)
+    const eData = rows.reduce((s, r, i) => s + G[i] * Math.max(0, Math.min(r.ts, t1) - Math.max(r.ts - 3600, t0)) / 3600, 0);   // Wh/m^2, hourly means inside the window
     const eInterp = out.reduce((s, r) => s + r.gti * dtSec / 3600, 0);
     return { steps: out, eData, eInterp, t0, t1 };
   }
@@ -338,11 +342,15 @@
   // ------------------------------------------------------------------
   // Main time-domain simulation
   // ------------------------------------------------------------------
-  function simulate(weather, params, opts) {
+  // The loop is a generator: with opts.chunk it hands over the work done so far every that many steps,
+  // so a page can show the run while it is being calculated. simulate() just runs it to the end.
+  function simulate(weather, params, opts) { const g = simulateSteps(weather, params, opts); let r; do r = g.next(); while (!r.done); return r.value; }
+  function* simulateSteps(weather, params, opts) {
+    const chunk = (opts && opts.chunk) || 0;
     const P = deepMerge(DEFAULTS, params);
     const dt = P.sim.dtSec;
     const tzOff = (opts && opts.utcOffsetSec != null) ? opts.utcOffsetSec : 19800;   // IST
-    const inp = buildInputSeries(weather, dt);
+    const inp = buildInputSeries(weather, dt, opts);
     const pv = new PVArray(P.pv);
     const bat = new Battery(P.battery);
     const b = P.buck, inv = P.inverter;
@@ -460,6 +468,7 @@
       S.iac.push(invAC / (inv.Vac * inv.PF));
       S.load.push(load); S.grid.push(gridP); S.unserved.push(unserved);
       S.mode.push(mode); S.chgLimit.push(chMax.limit);
+      if (chunk && ts.length % chunk === 0) yield { i: ts.length, n: inp.steps.length, ts, series: S, params: P };
     }
 
     // Independent check of battery storage: integral of OCV over the SOC swing
@@ -560,5 +569,5 @@
   }
 
   return { DEFAULTS, LFP_OCV, PVArray, Battery, extractPV, buckAveraged, inverterDC, inverterACforDC,
-           buildInputSeries, simulate, extractPVAuto, simulateBuckSwitching, deepMerge, interp };
+           buildInputSeries, simulate, simulateSteps, extractPVAuto, simulateBuckSwitching, deepMerge, interp };
 });

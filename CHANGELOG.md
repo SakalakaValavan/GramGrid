@@ -2,9 +2,37 @@
 
 The first version and three big updates, newest first. Times are India time.
 
+## v3: Third revamp, in 3D
+
+23 December 2026, 16:59
+
+| Opening page | Simulation |
+|---|---|
+| ![](docs/screens/v3.jpg) | ![](docs/screens/v3_simulation.jpg) |
+
+- A 3D home and a 3D village that play through a real day
+- A new logo and title: Every Home, Its Own Sun
+- A plasma sun inside a redesigned Dyson sphere
+- A year of real weather stored inside, so it opens without a server or internet
+- Explain: nine animated steps, with a look inside the panel, converter, battery and inverter
+- Your place: search a town or drop in your own data sheet, and watch it being worked out
+- Village sharing, battery life over 15 years, selling spare sun, the best hour for a pump, and a one-page report
+
+<details><summary>Small updates merged into it</summary>
+
+- 23 December 2026, 12:05: **3D rebuild.** The whole app rebuilt around a 3D village, with a real stored year of Sulur weather.
+- 23 December 2026, 12:20: **New look for the 3D app.** New logo, a redesigned Team page and the title "Every Home, Its Own Sun".
+- 23 December 2026, 12:48: **Village, battery life and report.** Village page, battery life over 15 years, selling spare sun, best hour for a pump, saved designs, one-page report.
+- 23 December 2026, 13:06: **New Dyson sphere.** A bright star in a gold hexagon shell, and one sun over the village in place of six.
+- 23 December 2026, 13:23: **Your place.** Bring data for any other place: a data sheet to fill in, checks on what was read, and a run worked out on screen.
+- 23 December 2026, 13:29: **Plasma sun.** A plasma sun, tried with a single home on the opening page.
+- 23 December 2026, 16:59: **Final version.** The village opening with one plasma sun circling the main home, and a town search with 191 places stored in the app.
+
+</details>
+
 ## v2: Second revamp
 
-9 December 2026, 17:17
+9 December 2026, 17:17 · [Files](https://github.com/SakalakaValavan/GramGrid/tree/789ec29cca4d52ba6114653df97b698a4e4f5ee9) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/789ec29cca4d52ba6114653df97b698a4e4f5ee9.zip)
 
 | Opening page | Simulation |
 |---|---|
