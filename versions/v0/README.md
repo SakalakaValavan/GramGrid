@@ -5,6 +5,10 @@
 - A fixed sunshine curve with three choices: sunny, cloudy, rainy
 - Tables, simple graphs and a CSV file
 
+Double-click `open.html`. Nothing is installed: `app.py` runs unchanged on the Python inside the page, drawn in Streamlit's look.
+
+As it ran at the time, on Streamlit:
+
 ```
 pip install -r requirements.txt
 streamlit run app.py

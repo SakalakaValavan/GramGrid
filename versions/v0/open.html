@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Microgrid | Sulur Community Energy System</title>
+<!-- Opens the first version with a double-click, with nothing installed and no internet.
+     app.py itself runs here, unchanged, on Brython (Python in the browser). The few Streamlit
+     parts it uses are drawn by streamlit_page.js in Streamlit's own look.
+     The real Streamlit page:  pip install streamlit   then   streamlit run app.py -->
+<link rel="stylesheet" href="browser/streamlit_page.css">
+</head>
+<body>
+<aside id="side"></aside>
+<main id="main"><p id="wait">Starting Python in the browser…</p></main>
+<script src="browser/brython.min.js"></script>
+<script src="browser/python_modules.js"></script>
+<script src="browser/app_text.js"></script>
+<script src="browser/streamlit_page.js"></script>
+</body>
+</html>

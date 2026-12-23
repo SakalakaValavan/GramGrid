@@ -585,6 +585,7 @@
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
+<script>if (location.protocol === 'file:' || location.pathname.endsWith('/web/index.html')) ['data/sulur-year.js', 'js/year_worker_text.js', 'js/no_server.js'].forEach(f => document.write('<script src="' + f + '"><\/script>'));</script>
 <script src="vendor/plotly.min.js"></script>
 <script>if (!window.Plotly) document.write('<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"><\/script>');</script>
 <script src="js/engine.js"></script>

@@ -4,9 +4,11 @@ A browser-based electrical simulation of a 1 kW PV microgrid driven by real
 Open-Meteo weather stored in SQLite. No MATLAB, Simulink or Proteus.
 
 ## Run
-Double-click `run_gramgrid.bat` (or `python server.py`) and open http://127.0.0.1:8000.
-Python standard library only; no pip installs. Internet is needed to fetch weather
-and (if `web/vendor/plotly.min.js` is missing) to load Plotly from its CDN.
+Double-click `web/index.html`. Nothing is installed. Weather comes from Open-Meteo, and without
+internet from a stored year of Sulur weather (24 Dec 2025 to 22 Dec 2026).
+
+As it ran at the time: `python server.py`, then open http://127.0.0.1:8000. This keeps the weather in
+SQLite. Python standard library only; no pip installs.
 
 ## Use
 The site is a compact app: a sidebar for pages, a sticky bar at the top with the date range,

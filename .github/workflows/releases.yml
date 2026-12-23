@@ -86,17 +86,38 @@ jobs:
           set -euo pipefail
           gh api "repos/$GH_REPO/tarball/$GITHUB_SHA" > /tmp/files.tar.gz
           tar xzf /tmp/files.tar.gz --strip-components 1
-      - name: Build, try and publish v1, v2 and v3
+      - name: Build, try and publish v1, v2 and v3 as container images
+        id: container
         run: |
           set -euo pipefail
           image="ghcr.io/${GH_REPO,,}"
+          push() { for wait in 0 10 20; do sleep "$wait"; if docker push "$1"; then return 0; fi; done; return 1; }
           echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           for v in v1 v2 v3; do
-            docker build --file docker/Dockerfile --build-arg VERSION="$v" --tag "$image:$v" .
+            docker build --provenance=false --file docker/Dockerfile --build-arg VERSION="$v" --tag "$image:$v" .
             docker run --detach --name try --publish 8000:8000 "$image:$v"
             curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/api/health
             docker rm --force try
-            docker push "$image:$v"
           done
           docker tag "$image:v3" "$image:latest"
-          docker push "$image:latest"
+          for v in v1 v2 v3 latest; do
+            if ! push "$image:$v"; then
+              echo "::warning::GitHub refused the container image, so the app is published as an npm package instead."
+              echo "refused=true" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done
+      - name: If GitHub refused the images, publish v1, v2 and v3 as an npm package
+        if: steps.container.outputs.refused == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          owner="${GH_REPO%%/*}"
+          printf '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}\n' > ~/.npmrc
+          for n in 1 2 3; do
+            if npm view "@${owner,,}/gramgrid@$n.0.0" version --registry https://npm.pkg.github.com >/dev/null 2>&1; then echo "$n.0.0 is already there"; continue; fi
+            node docker/npm_package.js "versions/v$n" "$n.0.0" "$GH_REPO"
+            tag="v$n"; if [ "$n" = 3 ]; then tag=latest; fi
+            npm publish "./versions/v$n" --registry https://npm.pkg.github.com --tag "$tag"
+          done

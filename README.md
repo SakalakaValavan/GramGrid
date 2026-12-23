@@ -6,17 +6,28 @@ A simulated 1 kW solar microgrid for one home in Sulur, Coimbatore, and for the 
 
 ## Open it
 
-Press Code, then Download ZIP. Unzip it, open `web`, and double-click `index.html`. It opens in Chrome or Edge. Nothing is installed and no server is needed. A full year of weather (24 Dec 2025 to 22 Dec 2026) is stored inside, so it also works without internet.
+Works on a brand new computer, with nothing installed and no internet. There is no need to turn off Smart App Control.
 
-**With the SQLite database (optional).** Run `python server.py` in this folder, then open http://127.0.0.1:8000. Any weather you download is then saved in `data/gramgrid.db`. `run_gramgrid.bat` does the same if Windows allows it.
+1. Press Code, then Download ZIP.
+2. Right-click the ZIP and choose Extract All.
+3. In the new folder, double-click `START_HERE.html`, and pick a version.
 
-**As a package (optional).** With Docker installed, this runs the final version at http://127.0.0.1:8000:
+It opens in Chrome, Edge, Brave or Firefox. To go straight to the final version, double-click `web/index.html`.
+
+**From the terminal (optional).** This runs the first version on real Streamlit, and v1 and v2 with their own server and SQLite database. On a new Windows computer, open the unzipped folder, right-click an empty spot, choose "Open in Terminal", and paste this line. The first time, it installs what is missing: Python, then Streamlit. After that it just starts.
+
+```powershell
+if (-not (Get-Command python -ErrorAction Ignore | Where-Object Source -notlike '*WindowsApps*')) { winget install --exact --id Python.Python.3.13 --scope user --accept-source-agreements --accept-package-agreements; $env:Path = "$env:LocalAppData\Programs\Python\Python313;$env:Path" }; python open_all_versions.py
+```
+
+On a computer that already has Python, `python open_all_versions.py` is enough. `python server.py` runs only the final version, and saves the weather you download in `data/gramgrid.db`.
+
+**With Docker (optional).** This runs the final version at http://127.0.0.1:8000. `VERSION=v1` or `v2` runs an earlier one.
 
 ```
-docker run --rm -p 8000:8000 ghcr.io/sakalakavalavan/gramgrid:v3
+docker build -f docker/Dockerfile --build-arg VERSION=v3 -t gramgrid .
+docker run --rm -p 8000:8000 gramgrid
 ```
-
-`:v1` and `:v2` run the earlier versions. While the package is private, first sign in with `docker login ghcr.io` and a GitHub token that can read packages.
 
 ## Make your own data sheet
 
@@ -41,7 +52,7 @@ To see a finished one, download [Example_Jaisalmer.xlsx](https://github.com/Saka
 
 ## How it grew
 
-The first version and three big updates. To run any of them, download this repository, run `python open_all_versions.py`, and press "Open" on the page that appears. The small updates inside each one are in [CHANGELOG.md](CHANGELOG.md).
+The first version and three big updates. To run any of them, download this repository, double-click `START_HERE.html`, and press "Open". The small updates inside each one are in [CHANGELOG.md](CHANGELOG.md).
 
 ### v0: First version
 

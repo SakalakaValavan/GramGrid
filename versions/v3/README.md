@@ -4,9 +4,9 @@ A simulated 1 kW solar microgrid for one home in Sulur, Coimbatore, and for the 
 
 ## Open it
 
-Unzip the folder, open `web`, and double-click `index.html`. It opens in Chrome or Edge. Nothing is installed and no server is needed. A full year of weather (24 Dec 2025 to 22 Dec 2026) is stored inside, so it also works without internet.
+Unzip the folder, open `web`, and double-click `index.html`. It opens in Chrome, Edge or Brave. Nothing is installed and no server is needed. A full year of weather (24 Dec 2025 to 22 Dec 2026) is stored inside, so it also works without internet.
 
-**With the SQLite database (optional).** Run `python server.py` in this folder, then open http://127.0.0.1:8000. Any weather you download is then saved in `data/gramgrid.db`. `run_gramgrid.bat` does the same if Windows allows it.
+**With the SQLite database (optional).** Any weather you download is then saved in `data/gramgrid.db`. With Python on the computer, run `python server.py` in this folder and open http://127.0.0.1:8000.
 
 ## What is in it
 

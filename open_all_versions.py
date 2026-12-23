@@ -5,7 +5,10 @@ Run:  python open_all_versions.py        then pick a version in the browser
 
 Each version runs with its own server and its own database, in versions/<name>/,
 so it behaves as it did on the day it was made. Python standard library only.
-v0 is a Streamlit app and also needs:  pip install streamlit
+v0 is a Streamlit app: Streamlit is installed here the first time this runs. If that
+is not possible, v0 opens with the Python built into its own page (v0/open.html).
+
+Nothing at all to install: double-click START_HERE.html instead.
 """
 import importlib.util
 import os
@@ -52,8 +55,6 @@ def start(name):
                 env["GRAMGRID_PORT"] = str(port)
                 cmd = [sys.executable, "server.py", "--no-browser"]
             else:
-                if importlib.util.find_spec("streamlit") is None:
-                    raise RuntimeError("streamlit")
                 cmd = [sys.executable, "-m", "streamlit", "run", "app.py", "--server.port", str(port), "--server.address",
                        "127.0.0.1", "--server.headless", "true", "--browser.gatherUsageStats", "false"]
             proc = subprocess.Popen(cmd, cwd=folder, env=env)
@@ -64,7 +65,17 @@ def start(name):
         if proc.poll() is not None:
             break
         time.sleep(0.2)
-    raise RuntimeError(f"{name} did not start. The window you ran this from shows why.")
+    raise RuntimeError(f"{name} did not start with its own server. The lines above show why.")
+
+
+def install_streamlit():
+    """The first time only: get what v0 needs, in the window this was started from."""
+    if importlib.util.find_spec("streamlit") is not None:
+        return
+    print("First time on this computer: installing Streamlit for the first version. This takes a minute or two.\n")
+    done = subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "streamlit"])
+    importlib.invalidate_caches()
+    print("\nInstalled.\n" if done.returncode == 0 else "\nThat did not work, so the first version will use the Python built into its page.\n")
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -84,9 +95,8 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             address = start(name)
         except RuntimeError as e:
-            address = f"/index.html#{'streamlit' if str(e) == 'streamlit' else 'failed'}"
-            if address.endswith("failed"):
-                print(e)
+            print(e)
+            address = "/v0/open.html" if name == "v0" else f"/{name}/web/index.html"
         self.send_response(302)
         self.send_header("Location", address)
         self.send_header("Cache-Control", "no-store")
@@ -94,6 +104,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main():
+    install_streamlit()
     port = PORT if not answers(PORT) else free_port()
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"

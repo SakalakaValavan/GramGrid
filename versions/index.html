@@ -26,7 +26,6 @@ h2 b{color:#ffc247;font-weight:760;margin-right:8px}
 time{display:block;margin-top:2px;font-size:15px;color:#9dc0b5}
 ul{padding-left:1.1em;margin:10px 0 16px;color:#d5e7e1}li li{margin:3px 0}li li::marker{color:#ffc247}
 .go{display:inline-block;padding:10px 24px 8px;border-radius:8px;background:#ffb01f;color:#1c1604;font-weight:650}.go:hover{background:#ffc247}
-body.file .srv .go,body.file a.srv.go{display:none}body.file a.srv{cursor:default}body.file a.srv:hover img{transform:none}
 @media(max-width:900px){ol>li{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.pics img{transition:none}}
 </style>
@@ -36,9 +35,6 @@ body.file .srv .go,body.file a.srv.go{display:none}body.file a.srv{cursor:defaul
 <header>
 <h1>How GramGrid grew</h1>
 <p>The first version and three big updates. Open any of them in a new tab, and it works as it did then.</p>
-<p class="note" id="file">To open the versions before v3, close this page and run <code>python open_all_versions.py</code> in the folder above.</p>
-<p class="note" id="streamlit">The first version is a Streamlit app. Run <code>pip install streamlit</code> once, then open it again.</p>
-<p class="note" id="failed">That version did not start. The window you ran this from shows why.</p>
 </header>
 <ol>
 <li><a href="open/v0" target="_blank" data-v="v0" class="pics" aria-label="Open v0"><span><img src="pictures/v0.jpg" alt="" width="1440" height="810"></span><span><img src="pictures/v0_simulation.jpg" alt="" width="1440" height="810"></span></a><div><h2><b>v0</b>First version</h2><time>9 December 2026, 13:28</time><ul><li>A Streamlit page written in Python</li><li>Hourly energy balance for ten houses with 5 kW of panels and a 30 kWh battery</li><li>A fixed sunshine curve with three choices: sunny, cloudy, rainy</li><li>Tables, simple graphs and a CSV file</li></ul><a href="open/v0" target="_blank" data-v="v0" class="go">Open v0</a></div></li>
@@ -49,10 +45,8 @@ body.file .srv .go,body.file a.srv.go{display:none}body.file a.srv{cursor:defaul
 </ol>
 </main>
 <script>
-const file=location.protocol==='file:';
-if(file){document.body.classList.add('file');document.querySelector('#file').classList.add('on');
-  document.querySelectorAll('a[data-v]').forEach(a=>{if(a.dataset.v==='v3')a.href='v3/web/index.html';else{a.classList.add('srv');a.removeAttribute('href')}})}
-const n=location.hash.slice(1);if(n==='streamlit'||n==='failed')document.getElementById(n).classList.add('on');
+// opened by double-click: go straight to each version's page. Through open_all_versions.py: its own server
+if(location.protocol==='file:')document.querySelectorAll('a[data-v]').forEach(a=>{a.href=a.dataset.v+(a.dataset.v==='v0'?'/open.html':'/web/index.html')});
 </script>
 </body>
 </html>
