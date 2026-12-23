@@ -22,12 +22,13 @@ if (-not (Get-Command python -ErrorAction Ignore | Where-Object Source -notlike 
 
 On a computer that already has Python, `python open_all_versions.py` is enough. `python server.py` runs only the final version, and saves the weather you download in `data/gramgrid.db`.
 
-**With Docker (optional).** This runs the final version at http://127.0.0.1:8000. `VERSION=v1` or `v2` runs an earlier one.
+**As a package (optional).** With Docker installed, this runs the final version at http://127.0.0.1:8000. `:v1` and `:v2` run the earlier ones.
 
 ```
-docker build -f docker/Dockerfile --build-arg VERSION=v3 -t gramgrid .
-docker run --rm -p 8000:8000 gramgrid
+docker run --rm -p 8000:8000 ghcr.io/sakalakavalavan/gramgrid:v3
 ```
+
+While the package is private, first sign in with `docker login ghcr.io` and a GitHub token that can read packages.
 
 ## Make your own data sheet
 
