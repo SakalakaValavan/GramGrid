@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GramGrid: every version</title>
+<style>
+@font-face{font-family:Anek;src:url(v3/web/fonts/anek-latin.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap}
+*{box-sizing:border-box;margin:0}
+body{background:#04302b;color:#f1f7f4;font:18px/1.45 Anek,system-ui,sans-serif;padding:clamp(20px,3.4vw,48px) clamp(16px,3vw,48px) 64px}
+main{max-width:1500px;margin:auto}
+h1{font-size:clamp(38px,5vw,72px);line-height:.98;font-weight:760;font-stretch:84%;letter-spacing:-.015em}
+header p{max-width:60ch;margin-top:12px;color:#c4dcd4}
+.note{display:none;margin-top:20px;padding:14px 18px;border-radius:8px;background:#ffc247;color:#1c1604;max-width:70ch}
+.note.on{display:block}.note code{font:600 16px ui-monospace,Consolas,monospace}
+ol{list-style:none;padding:0;margin-top:36px;display:grid;gap:56px}
+ol>li{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px clamp(20px,2.6vw,44px);align-items:start}
+a{color:inherit;text-decoration:none;border-radius:10px}
+a:focus-visible{outline:3px solid #ffc247;outline-offset:6px}
+.pics{display:grid;grid-template-columns:1.62fr 1fr;gap:12px;align-items:end;position:relative}
+.pics span{display:block;border-radius:10px;overflow:hidden;background:#06201c;aspect-ratio:16/9}
+.pics img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+a:hover img{transform:scale(1.03)}
+h2{font-size:clamp(27px,2.4vw,36px);line-height:1.08;font-weight:720;font-stretch:88%}
+h2 b{color:#ffc247;font-weight:760;margin-right:8px}
+time{display:block;margin-top:2px;font-size:15px;color:#9dc0b5}
+ul{padding-left:1.1em;margin:10px 0 16px;color:#d5e7e1}li li{margin:3px 0}li li::marker{color:#ffc247}
+.go{display:inline-block;padding:10px 24px 8px;border-radius:8px;background:#ffb01f;color:#1c1604;font-weight:650}.go:hover{background:#ffc247}
+body.file .srv .go,body.file a.srv.go{display:none}body.file a.srv{cursor:default}body.file a.srv:hover img{transform:none}
+@media(max-width:900px){ol>li{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.pics img{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>How GramGrid grew</h1>
+<p>The first version and three big updates. Open any of them in a new tab, and it works as it did then.</p>
+<p class="note" id="file">To open the versions before v3, close this page and run <code>python open_all_versions.py</code> in the folder above.</p>
+<p class="note" id="streamlit">The first version is a Streamlit app. Run <code>pip install streamlit</code> once, then open it again.</p>
+<p class="note" id="failed">That version did not start. The window you ran this from shows why.</p>
+</header>
+<ol>
+<li><a href="open/v0" target="_blank" data-v="v0" class="pics" aria-label="Open v0"><span><img src="pictures/v0.jpg" alt="" width="1440" height="810"></span><span><img src="pictures/v0_simulation.jpg" alt="" width="1440" height="810"></span></a><div><h2><b>v0</b>First version</h2><time>9 December 2026, 13:28</time><ul><li>A Streamlit page written in Python</li><li>Hourly energy balance for ten houses with 5 kW of panels and a 30 kWh battery</li><li>A fixed sunshine curve with three choices: sunny, cloudy, rainy</li><li>Tables, simple graphs and a CSV file</li></ul><a href="open/v0" target="_blank" data-v="v0" class="go">Open v0</a></div></li>
+<li><a href="open/v1" target="_blank" data-v="v1" class="pics" aria-label="Open v1"><span><img src="pictures/v1.jpg" alt="" width="1440" height="810"></span><span><img src="pictures/v1_simulation.jpg" alt="" width="1440" height="810"></span></a><div><h2><b>v1</b>First revamp</h2><time>9 December 2026, 16:22</time><ul><li>Rebuilt as a web app that simulates in the browser, minute by minute</li><li>Real Sulur weather from Open-Meteo, kept in SQLite, in place of the fixed curve</li><li>A 1 kW home modelled part by part: solar cells, MPPT, buck converter, battery, inverter and grid</li><li>25 checks, a circuit diagram, a live view and interactive graphs</li><li>Year in Sulur, scenarios, sizing and a load planner</li><li>An illustrated Sulur opening page</li></ul><a href="open/v1" target="_blank" data-v="v1" class="go">Open v1</a></div></li>
+<li><a href="open/v2" target="_blank" data-v="v2" class="pics" aria-label="Open v2"><span><img src="pictures/v2.jpg" alt="" width="1440" height="810"></span><span><img src="pictures/v2_simulation.jpg" alt="" width="1440" height="810"></span></a><div><h2><b>v2</b>Second revamp</h2><time>9 December 2026, 17:17</time><ul><li>The sidebar became a top menu with animated dropdowns</li><li>A dark green opening with moving circuit traces and a sunrise</li><li>A Dyson sphere that turns around the sun</li><li>Run any day straight from the menu</li><li>One style on every page, easier to read, with a full-screen menu on phones</li></ul><a href="open/v2" target="_blank" data-v="v2" class="go">Open v2</a></div></li>
+<li><a href="open/v3" target="_blank" data-v="v3" class="pics" aria-label="Open v3"><span><img src="pictures/v3.jpg" alt="" width="1440" height="810"></span><span><img src="pictures/v3_simulation.jpg" alt="" width="1440" height="810"></span></a><div><h2><b>v3</b>Third revamp, in 3D</h2><time>23 December 2026, 16:59</time><ul><li>A 3D home and a 3D village that play through a real day</li><li>A new logo and title: Every Home, Its Own Sun</li><li>A plasma sun inside a redesigned Dyson sphere</li><li>A year of real weather stored inside, so it opens without a server or internet</li><li>Explain: nine animated steps, with a look inside the panel, converter, battery and inverter</li><li>Your place: search a town or drop in your own data sheet, and watch it being worked out</li><li>Village sharing, battery life over 15 years, selling spare sun, the best hour for a pump, and a one-page report</li></ul><a href="open/v3" target="_blank" data-v="v3" class="go">Open v3</a></div></li>
+
+</ol>
+</main>
+<script>
+const file=location.protocol==='file:';
+if(file){document.body.classList.add('file');document.querySelector('#file').classList.add('on');
+  document.querySelectorAll('a[data-v]').forEach(a=>{if(a.dataset.v==='v3')a.href='v3/web/index.html';else{a.classList.add('srv');a.removeAttribute('href')}})}
+const n=location.hash.slice(1);if(n==='streamlit'||n==='failed')document.getElementById(n).classList.add('on');
+</script>
+</body>
+</html>

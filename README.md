@@ -1,12 +1,97 @@
 # GramGrid: Every Home, Its Own Sun
 
+![The opening page](docs/screens/v3.jpg)
+
 A simulated 1 kW solar microgrid for one home in Sulur, Coimbatore, and for the village around it. Each home has three solar panels, an MPPT buck charge controller, a LiFePO4 battery, an inverter and the grid as backup. It runs on real Sulur weather.
 
 ## Open it
 
-Unzip the folder, open `web`, and double-click `index.html`. It opens in Chrome or Edge. Nothing is installed and no server is needed. A full year of weather (24 Dec 2025 to 22 Dec 2026) is stored inside, so it also works without internet.
+Press Code, then Download ZIP. Unzip it, open `web`, and double-click `index.html`. It opens in Chrome or Edge. Nothing is installed and no server is needed. A full year of weather (24 Dec 2025 to 22 Dec 2026) is stored inside, so it also works without internet.
 
 **With the SQLite database (optional).** Run `python server.py` in this folder, then open http://127.0.0.1:8000. Any weather you download is then saved in `data/gramgrid.db`. `run_gramgrid.bat` does the same if Windows allows it.
+
+## Make your own data sheet
+
+Run GramGrid for your own village or town.
+
+1. **Download the sheet:** [GramGrid_data_sheet.xlsx](https://github.com/SakalakaValavan/GramGrid/raw/main/data_sheet/GramGrid_data_sheet.xlsx). It opens in Excel, Google Sheets or LibreOffice.
+2. **Gather the data.** The first tab lists everything and where to find it.
+3. **Fill in the yellow cells** and save it as .xlsx.
+4. **Run it.** Open `web/index.html`, go to "Your place", drop the file there and press "Run the simulation".
+
+| What to gather | Where to find it | Needed? |
+|---|---|---|
+| Name, latitude and longitude | Google Maps: right-click the place | Must have |
+| Sunlight for each month | NASA POWER or PVGIS websites, free | Must have, or use hourly |
+| Sunlight for every hour (more exact) | open-meteo.com, or your own sensor | Instead of monthly |
+| Day and night temperature for each month | The same websites | Good to have |
+| Appliances: watts, how many, which hours | Labels, and ask the family | Good to have |
+| Units used in a month | Electricity bill | If there is no appliance list |
+| Panels, battery, inverter, unit price, power cuts | Labels, solar shop quote, bill | Optional |
+
+To see a finished one, download [Example_Jaisalmer.xlsx](https://github.com/SakalakaValavan/GramGrid/raw/main/data_sheet/Example_Jaisalmer.xlsx). It has 364 days of real hourly weather and runs straight away.
+
+## How it grew
+
+The first version and three big updates. To run any of them, download this repository, run `python open_all_versions.py`, and press "Open" on the page that appears. The small updates inside each one are in [CHANGELOG.md](CHANGELOG.md).
+
+### v0: First version
+
+| Opening page | Simulation |
+|---|---|
+| <img src="docs/screens/v0.jpg" alt="v0 opening page"> | <img src="docs/screens/v0_simulation.jpg" alt="v0 simulation"> |
+
+- A Streamlit page written in Python
+- Hourly energy balance for ten houses with 5 kW of panels and a 30 kWh battery
+- A fixed sunshine curve with three choices: sunny, cloudy, rainy
+- Tables, simple graphs and a CSV file
+
+[Files](https://github.com/SakalakaValavan/GramGrid/tree/4a38c6f89d924b80ea08ddb91e04d281cf00cc2b) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/4a38c6f89d924b80ea08ddb91e04d281cf00cc2b.zip)
+
+### v1: First revamp
+
+| Opening page | Simulation |
+|---|---|
+| <img src="docs/screens/v1.jpg" alt="v1 opening page"> | <img src="docs/screens/v1_simulation.jpg" alt="v1 simulation"> |
+
+- Rebuilt as a web app that simulates in the browser, minute by minute
+- Real Sulur weather from Open-Meteo, kept in SQLite, in place of the fixed curve
+- A 1 kW home modelled part by part: solar cells, MPPT, buck converter, battery, inverter and grid
+- 25 checks, a circuit diagram, a live view and interactive graphs
+- Year in Sulur, scenarios, sizing and a load planner
+- An illustrated Sulur opening page
+
+[Files](https://github.com/SakalakaValavan/GramGrid/tree/4f3878fd9ffe82ac6982847f50856089dfe939be) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/4f3878fd9ffe82ac6982847f50856089dfe939be.zip)
+
+### v2: Second revamp
+
+| Opening page | Simulation |
+|---|---|
+| <img src="docs/screens/v2.jpg" alt="v2 opening page"> | <img src="docs/screens/v2_simulation.jpg" alt="v2 simulation"> |
+
+- The sidebar became a top menu with animated dropdowns
+- A dark green opening with moving circuit traces and a sunrise
+- A Dyson sphere that turns around the sun
+- Run any day straight from the menu
+- One style on every page, easier to read, with a full-screen menu on phones
+
+[Files](https://github.com/SakalakaValavan/GramGrid/tree/789ec29cca4d52ba6114653df97b698a4e4f5ee9) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/789ec29cca4d52ba6114653df97b698a4e4f5ee9.zip)
+
+### v3: Third revamp, in 3D
+
+| Opening page | Simulation |
+|---|---|
+| <img src="docs/screens/v3.jpg" alt="v3 opening page"> | <img src="docs/screens/v3_simulation.jpg" alt="v3 simulation"> |
+
+- A 3D home and a 3D village that play through a real day
+- A new logo and title: Every Home, Its Own Sun
+- A plasma sun inside a redesigned Dyson sphere
+- A year of real weather stored inside, so it opens without a server or internet
+- Explain: nine animated steps, with a look inside the panel, converter, battery and inverter
+- Your place: search a town or drop in your own data sheet, and watch it being worked out
+- Village sharing, battery life over 15 years, selling spare sun, the best hour for a pump, and a one-page report
+
+[Files](https://github.com/SakalakaValavan/GramGrid/tree/e1bd4b76c1b0066fb8dbd954d533f248deeb9a44) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/e1bd4b76c1b0066fb8dbd954d533f248deeb9a44.zip)
 
 ## What is in it
 
@@ -22,13 +107,9 @@ Unzip the folder, open `web`, and double-click `index.html`. It opens in Chrome 
 | Engineering | Circuit with live values, interactive graphs, converter lab, panel lab, 25 checks, weather data, method, CSV files, and a one-page report to print or save as PDF. |
 | Team | Who made it. |
 
-## Use it for another place
+## How other places are worked out
 
-1. Open `data_sheet/GramGrid_data_sheet.xlsx`. The first tab lists what to gather and where to find it. Must have: the name, latitude and longitude, and the sunlight for each month (or for every hour). The rest is optional.
-2. Fill in the yellow cells and save the file.
-3. Drop it on the "Your place" page and press "Run the simulation".
-
-`data_sheet/Example_Jaisalmer.xlsx` is already filled in with 364 days of real hourly weather, so you can try it straight away. A CSV file downloaded from open-meteo.com works too.
+A CSV file downloaded from open-meteo.com works on the "Your place" page too.
 
 The page says which values were missing and which standard values it used instead. With only monthly averages it builds typical days, so the answer is a little less exact: Sulur gives 75.3% from its monthly averages and 74.0% from its hourly data.
 
@@ -85,3 +166,9 @@ A single day starts with the battery at 60%. Over a year the battery has to earn
 ## Credits
 
 Weather data by Open-Meteo.com (CC BY 4.0). Town names and positions by GeoNames (CC BY 4.0). three.js (MIT). Plotly.js (MIT). Anek Latin and Anek Tamil by Ek Type (SIL Open Font License).
+
+## Team
+
+- Harsha, Project Lead
+- Yashwanth, Project Lead
+- Chenna Shishir, UI Designer: UI redesign, animation direction and testing

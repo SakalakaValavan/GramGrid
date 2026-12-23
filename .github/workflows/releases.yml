@@ -1,0 +1,72 @@
+name: Publish the 4 versions as releases
+
+# Runs only when someone presses "Run workflow" on the Actions tab.
+# It replaces the 18 releases of small updates with one release for each big version.
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  releases:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Remove the releases of the small updates
+        run: |
+          set -euo pipefail
+          retire() {   # only a release that still has its old title is removed
+            title=$(gh release view "$1" --json name --jq .name 2>/dev/null || true)
+            if [ "$title" = "$2" ]; then gh release delete "$1" --cleanup-tag --yes; echo "removed $2"; fi
+          }
+          retire v1 'v1: The first file'
+          retire v1.1 'v1.1: First web build'
+          retire v2 'v2: Visual upgrade'
+          retire v3 'v3: App layout'
+          retire v4 'v4: Landing page'
+          retire v5 'v5: Animated top menu'
+          retire v6 'v6: Dark green design'
+          retire v7 'v7: Space design trial'
+          retire v8 'v8: Horizon ring trial'
+          retire v9 'v9: Green design with a Dyson sphere'
+          retire v10 'v10: Polish pass'
+          retire v11.0 'v11.0: 3D rebuild'
+          retire v11.1 'v11.1: New look for the 3D app'
+          retire v11.2 'v11.2: Village, battery life and report'
+          retire v11.3 'v11.3: New Dyson sphere'
+          retire v11.4 'v11.4: Your place'
+          retire v11.5 'v11.5: Plasma sun'
+          retire v11.6 'v11.6: Final version'
+      - name: Make one release for each version, oldest first
+        run: |
+          set -euo pipefail
+          release() {
+            if gh release view "$1" >/dev/null 2>&1; then echo "$1 is already there"; return; fi
+            latest=false; if [ "$1" = v3 ]; then latest=true; fi
+            gh release create "$1" --target "$2" --title "$3" --notes "$4" --latest="$latest"
+            sleep 2
+          }
+          release v0 4a38c6f89d924b80ea08ddb91e04d281cf00cc2b 'v0: First version' '- A Streamlit page written in Python
+          - Hourly energy balance for ten houses with 5 kW of panels and a 30 kWh battery
+          - A fixed sunshine curve with three choices: sunny, cloudy, rainy
+          - Tables, simple graphs and a CSV file'
+          release v1 4f3878fd9ffe82ac6982847f50856089dfe939be 'v1: First revamp' '- Rebuilt as a web app that simulates in the browser, minute by minute
+          - Real Sulur weather from Open-Meteo, kept in SQLite, in place of the fixed curve
+          - A 1 kW home modelled part by part: solar cells, MPPT, buck converter, battery, inverter and grid
+          - 25 checks, a circuit diagram, a live view and interactive graphs
+          - Year in Sulur, scenarios, sizing and a load planner
+          - An illustrated Sulur opening page'
+          release v2 789ec29cca4d52ba6114653df97b698a4e4f5ee9 'v2: Second revamp' '- The sidebar became a top menu with animated dropdowns
+          - A dark green opening with moving circuit traces and a sunrise
+          - A Dyson sphere that turns around the sun
+          - Run any day straight from the menu
+          - One style on every page, easier to read, with a full-screen menu on phones'
+          release v3 e1bd4b76c1b0066fb8dbd954d533f248deeb9a44 'v3: Third revamp, in 3D' '- A 3D home and a 3D village that play through a real day
+          - A new logo and title: Every Home, Its Own Sun
+          - A plasma sun inside a redesigned Dyson sphere
+          - A year of real weather stored inside, so it opens without a server or internet
+          - Explain: nine animated steps, with a look inside the panel, converter, battery and inverter
+          - Your place: search a town or drop in your own data sheet, and watch it being worked out
+          - Village sharing, battery life over 15 years, selling spare sun, the best hour for a pump, and a one-page report'

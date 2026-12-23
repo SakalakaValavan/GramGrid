@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GramGrid: Every Home, Its Own Sun</title>
+<meta name="claude:search" content="GramGrid, Every Home, Its Own Sun. An interactive 3D model of a small 1 kW solar power system on a house in Sulur, Coimbatore. A person plays a real day of weather, follows a nine-step tour from sunlight to socket, changes panels, battery and home use, compares six village buildings alone and sharing power, and checks a full year. It looks like a detailed scale model that moves from sunrise to night. Also called a microgrid simulator or solar home explainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Every Home, Its Own Sun. A 1 kW solar microgrid for one home in Sulur, simulated minute by minute with real weather.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-page="home" data-sky="night">
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+  <a class="brand" href="#home" aria-label="GramGrid, opening page"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path class="g" pathLength="1" d="M32.9 12.5 20 5 7 12.5v15L20 35l13-7.5V20H20"/><circle cx="20" cy="20" r="5.8"/></svg><span aria-hidden="true">Gram<b>Grid</b></span></a>
+  <button id="chip" type="button" hidden title="Go back to Sulur"><span id="chipN"></span><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="vh">, go back to Sulur</span></button>
+  <button id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Pages"><i id="pill" aria-hidden="true"></i>
+    <a href="#model">Home</a><a href="#explain">Explain</a><a href="#simulate">Simulate</a><a href="#place">Your place</a><a href="#village">Village</a><a href="#year">Year</a><a href="#engineering">Engineering</a><a href="#team">Team</a>
+  </nav>
+</header>
+
+<div id="full" class="full"></div>
+
+<main id="main" tabindex="-1">
+
+<section id="p-home" class="page over">
+  <div class="intro cover">
+    <h1><span>Every home,</span> <span>its own <em>sun</em></span></h1>
+    <p>A village solar grid for Sulur, simulated minute by minute on real weather.</p>
+    <div class="row"><a class="btn sun" href="#model">Step inside</a><a class="btn ghost" href="#explain">Explain it step by step</a><a class="btn ghost" href="#place">Try your own place</a></div>
+  </div>
+</section>
+
+<section id="p-model" class="page over">
+  <div class="intro inner">
+    <h1>One home, one real day</h1>
+    <p>Drag to look around. Press a label to see how that part works.</p>
+  </div>
+</section>
+
+<section id="p-explain" class="page over" aria-label="Step by step">
+  <article id="tCard" class="tcard">
+    <div id="tourRail" class="rail" role="group" aria-label="Steps"></div>
+    <div class="body">
+      <h2 id="tTitle"></h2>
+      <p id="tSay" class="say"></p>
+      <figure><div id="tPic" class="pic"></div><figcaption id="tCap"></figcaption></figure>
+      <div id="tFacts" class="facts"></div>
+      <details id="tMore"><summary>If someone asks for more</summary><div id="tAsk" class="ask"></div></details>
+    </div>
+    <div class="tnav"><button id="tPrev" class="btn line" type="button">Back</button><button id="tNext" class="btn sun" type="button">Next</button></div>
+  </article>
+  <button id="tIn" class="btn glass inside" type="button" hidden>Look inside</button>
+  <div class="tools"><button id="auto" class="btn glass" type="button" aria-pressed="false">Play all steps</button><button id="present" class="btn glass" type="button">Full screen</button></div>
+</section>
+
+<section id="p-simulate" class="page over sim" aria-labelledby="simH">
+  <form id="ctl" class="ctl card" autocomplete="off">
+    <h1 id="simH">Build your home</h1>
+    <div id="ctlBody"></div>
+    <div class="row end"><button type="button" class="btn line" id="reset">Reset</button><button type="button" class="btn line" id="allVals">All values</button><button type="button" class="btn line" id="saveP">Save</button></div>
+  </form>
+  <div class="res card">
+    <div class="score"><div id="ring2" class="ring2"></div><p id="simSay" class="simsay" aria-live="polite"></p></div>
+    <div id="kpis" class="kpis"></div>
+    <div class="panel">
+      <div class="tabs" role="tablist" id="simTabs"><button role="tab" type="button" data-t="who">Hours</button><button role="tab" type="button" data-t="bat">Battery</button><button role="tab" type="button" data-t="sun">Losses</button><button role="tab" type="button" data-t="what">What if</button><button role="tab" type="button" data-t="size">Size</button><button role="tab" type="button" data-t="time">Timing</button></div>
+      <div id="simOut" class="out"></div>
+    </div>
+  </div>
+</section>
+
+<section id="p-village" class="page over" aria-labelledby="vlH">
+  <article class="tcard"><div class="body vbody">
+    <h1 id="vlH">What if six roofs shared their sun?</h1>
+    <p class="say">Every building here has the same panels and battery as your design. They use power at different hours.</p>
+    <div class="seg" id="vMode" role="group" aria-label="How the village uses its power"><button type="button" data-v="alone" aria-pressed="true">Each alone</button><button type="button" data-v="share" aria-pressed="false">Sharing</button></div>
+    <div class="vbig"><b id="vPc">–</b><span id="vTx" aria-live="polite"></span></div>
+    <ul id="vList" class="vlist"></ul>
+    <div id="vFacts" class="facts"></div>
+    <details><summary>If someone asks for more</summary><div class="ask"><p>“Gram” means village, so this is where a home grid becomes a village grid. Each building runs through the same model as your home, over the same real weather.</p><p>When they share, six equal systems act as one system six times the size, and every building gets the same mix of sun, battery and grid at each moment.</p><p>The hourly use of the other five buildings is assumed. Losses in the shared wires are not counted. A real one would need a shared line, a meter at each building and an agreed price.</p></div></details>
+  </div></article>
+</section>
+
+<section id="p-place" class="page flat place" aria-labelledby="plH">
+  <div class="pgive">
+    <h1 id="plH">Now try your own place</h1>
+    <p class="lead">Give it the sunlight and the home of any town or village. It works everything out again while you watch.</p>
+    <div class="seg" id="plWay" role="group" aria-label="How to give the data"><button type="button" data-v="file" aria-pressed="true">Data sheet</button><button type="button" data-v="find" aria-pressed="false">Find a town</button><button type="button" data-v="type" aria-pressed="false">Type it in</button></div>
+    <div id="plIn"></div>
+  </div>
+  <div id="plOut" class="pout"></div>
+</section>
+
+<section id="p-year" class="page flat year" aria-labelledby="yrH">
+  <div class="yhead"><h1 id="yrH">Working out a full year</h1><p id="yrSay">Running every five minutes of 364 real days with your design.</p><div id="yrFacts" class="facts big"></div></div>
+  <div id="yrRing" class="ring"></div>
+  <div class="ymon"><div class="tabs" role="tablist" id="yrTabs"><button role="tab" type="button" data-t="mon">Months</button><button role="tab" type="button" data-t="age">Battery life</button><button role="tab" type="button" data-t="sell">Sell spare sun</button></div><div id="yrMon"></div></div>
+</section>
+
+<section id="p-engineering" class="page flat eng" aria-labelledby="enH">
+  <div class="ehead"><h1 id="enH">Engineering</h1><div class="tabs" role="tablist" id="engTabs"><button role="tab" type="button" data-t="circuit">Circuit</button><button role="tab" type="button" data-t="graphs">Graphs</button><button role="tab" type="button" data-t="lab">Converter lab</button><button role="tab" type="button" data-t="pv">Panel lab</button><button role="tab" type="button" data-t="checks">Checks</button><button role="tab" type="button" data-t="data">Weather data</button><button role="tab" type="button" data-t="method">Method</button><button role="tab" type="button" data-t="report">Report</button></div></div>
+  <p class="printhead">GramGrid: Every Home, Its Own Sun</p>
+  <div id="engOut" class="engout"></div>
+</section>
+
+<section id="p-team" class="page over team" aria-labelledby="tmH">
+  <div class="thead"><h1 id="tmH">Three of us, <br>wired together</h1><p>“Every Home, Its Own Sun” is our student project: a 1 kW solar microgrid for a home in Sulur, Coimbatore, and the village around it. <span lang="ta">சூலூர், கோயம்புத்தூர்</span></p></div>
+  <div class="string">
+    <ul id="crew"><li><div><b>Harsha</b><small><strong>Project Lead</strong></small></div></li><li><div><b>Yashwanth</b><small><strong>Project Lead</strong></small></div></li><li class="lead"><div><b>Chenna Shishir</b><small><strong>UI Designer</strong>UI redesign, animation direction and testing</small></div></li></ul>
+    <svg class="wire" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 6C40 6 80 6 167 6C250 6 290 34 333 34S420 6 500 6S620 34 667 34S750 6 833 6C920 6 960 6 1010 6"/><path class="cur" d="M-10 6C40 6 80 6 167 6C250 6 290 34 333 34S420 6 500 6S620 34 667 34S750 6 833 6C920 6 960 6 1010 6"/></svg>
+  </div>
+  <p class="cred">Weather by Open-Meteo (CC BY 4.0). Town names by GeoNames (CC BY 4.0). 3D drawing with three.js. Graphs with Plotly.js. Type is Anek by Ek Type.</p>
+</section>
+</main>
+
+<div id="dock" class="dock" role="group" aria-label="Time of day">
+  <button id="play" type="button" class="play" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path id="playI" d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor"/></svg></button>
+  <div class="when"><b id="clock">00:00</b><button id="dayBtn" type="button" aria-haspopup="dialog"><span id="dayTxt"></span></button></div>
+  <div class="track"><div id="trackSvg"></div><i id="head"></i><input id="time" type="range" min="0" max="1439" value="0" step="1" aria-label="Time of day"></div>
+  <p id="now" class="now"></p>
+</div>
+
+<dialog id="dayDlg"><form method="dialog"><h2>Choose a day</h2><p id="dayNote"></p><div class="picks" id="picks"></div><label for="date">Or pick any date</label><input type="date" id="date"><div class="row end"><button class="btn line" value="x">Cancel</button><button class="btn sun" value="ok" id="dateGo" type="button">Run this day</button></div></form></dialog>
+<dialog id="appDlg" class="wide"><form method="dialog"><h2>What runs in the home?</h2><p>Switch things on and off. Tap the hours when each one runs.</p><div id="appList"></div><div class="row end"><span id="appSum"></span><button class="btn line" value="x">Cancel</button><button class="btn sun" id="appOk" type="button">Use this</button></div></form></dialog>
+<dialog id="valDlg" class="wide"><form method="dialog"><h2>All values</h2><p>Every number the model uses. A change re-runs the day.</p><div id="valList"></div><div class="row end"><button class="btn line" id="valReset" type="button">Restore standard values</button><button class="btn sun" value="ok">Done</button></div></form></dialog>
+<dialog id="csvDlg" class="wide"><form method="dialog"><h2 id="csvH">Copy the data</h2><p>Downloads are blocked in this view. Copy the text and paste it into a spreadsheet.</p><textarea id="csvTxt" readonly rows="10" aria-label="CSV data"></textarea><div class="row end"><button class="btn line" value="x">Close</button><button class="btn sun" id="csvCopy" type="button">Copy</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<div id="tip" class="tip" hidden></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="data/sulur-year.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/sun.js"></script>
+<script src="js/weather.js"></script>
+<script src="data/sheet-blank.js"></script>
+<script src="data/places.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/schematic.js"></script>
+<script src="js/bench.js"></script>
+<script src="js/dyson.js"></script>
+<script src="js/village3d.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/tour.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/village.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/finder.js"></script>
+<script src="js/place.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

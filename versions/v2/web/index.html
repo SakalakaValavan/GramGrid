@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GramGrid: 1 kW solar microgrid simulator for Sulur</title>
+<meta name="theme-color" content="#0a1f17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e5a45'/%3E%3Ccircle cx='16' cy='13' r='5' fill='%23f1b33c'/%3E%3Cpath d='M7 24h18M10 20h12' stroke='%23fbf7ef' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- icon sprite (simple stroke icons drawn for this site) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/></symbol>
+  <symbol id="i-sim" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></symbol>
+  <symbol id="i-year" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-scen" viewBox="0 0 24 24"><path d="M6 3v18M18 3v18M6 8h12M6 16h12"/><circle cx="12" cy="8" r="1.6"/><circle cx="12" cy="16" r="1.6"/></symbol>
+  <symbol id="i-size" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-load" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-sch" viewBox="0 0 24 24"><path d="M2 12h4l2-5 4 10 2-5h8"/></symbol>
+  <symbol id="i-lab" viewBox="0 0 24 24"><path d="M3 17h3V7h4v10h4V7h4v10h3"/></symbol>
+  <symbol id="i-val" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c.5-3.3 3-5 6-5s5.5 1.7 6 5M15 15.2c2.7-.4 5 1.2 5.6 4.8"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/><path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<div class="app">
+<!-- ================= TOP NAV (dropdown menus) ================= -->
+<header class="nav" id="nav">
+  <div class="nav-in" id="nav-in">
+    <a class="brand" href="#/home" aria-label="GramGrid home">
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1e5a45"/><circle class="brand-sun" cx="16" cy="12.5" r="4.6" fill="#f1b33c"/><path d="M7.5 23.5h17M10.5 19.5h11" stroke="#fbf7ef" stroke-width="2.3" stroke-linecap="round"/></svg>
+      <span>GramGrid<small>Sulur 1 kW microgrid</small></span>
+    </a>
+    <nav class="nav-links" id="side" aria-label="Main">
+      <span class="nav-ind" aria-hidden="true"></span>
+      <span class="dd-bg" aria-hidden="true"></span>
+      <a class="top-link" href="#/home" data-route="home">Overview</a>
+      <a class="top-link" href="#/live" data-route="live">Live<i class="live-dot" aria-hidden="true"></i></a>
+      <div class="dd">
+        <button class="top-link dd-btn" type="button" aria-expanded="false" aria-controls="dd-sim">Simulate<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+        <div class="dd-panel wide" id="dd-sim">
+          <div class="dd-grid">
+            <a class="dd-item" href="#/simulate" data-route="simulate" style="--i:0;--c:#d98a0b"><span class="dd-ic"><svg><use href="#i-sim"/></svg></span><span><b>Simulator</b><small>Any dates, every stage, minute by minute</small></span></a>
+            <a class="dd-item" href="#/year" data-route="year" style="--i:1;--c:#d4553c"><span class="dd-ic"><svg><use href="#i-year"/></svg></span><span><b>Year in Sulur <em>new</em></b><small>365 days of real weather</small></span></a>
+            <a class="dd-item" href="#/scenarios" data-route="scenarios" style="--i:2;--c:#1e5a45"><span class="dd-ic"><svg><use href="#i-scen"/></svg></span><span><b>Scenarios <em>new</em></b><small>Outages, dust, more load</small></span></a>
+            <a class="dd-item" href="#/sizing" data-route="sizing" style="--i:3;--c:#00936a"><span class="dd-ic"><svg><use href="#i-size"/></svg></span><span><b>Sizing</b><small>Battery × panels heatmap</small></span></a>
+            <a class="dd-item" href="#/loads" data-route="loads" style="--i:4;--c:#7a5ce0"><span class="dd-ic"><svg><use href="#i-load"/></svg></span><span><b>Load planner <em>new</em></b><small>Build a village load</small></span></a>
+          </div>
+          <a class="dd-promo" href="#/year" style="--i:5"><span class="dd-promo-sun" aria-hidden="true"></span><b>Try a whole year</b><small>Summer, monsoon and winter through one 1 kW system.</small><span class="dd-go">Open →</span></a>
+        </div>
+      </div>
+      <div class="dd">
+        <button class="top-link dd-btn" type="button" aria-expanded="false" aria-controls="dd-eng">Engineering<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+        <div class="dd-panel" id="dd-eng">
+          <div class="dd-grid one">
+            <a class="dd-item" href="#/schematic" data-route="schematic" style="--i:0;--c:#17201b"><span class="dd-ic"><svg><use href="#i-sch"/></svg></span><span><b>Schematic</b><small>The circuit with live values</small></span></a>
+            <a class="dd-item" href="#/converter" data-route="converter" style="--i:1;--c:#d98a0b"><span class="dd-ic"><svg><use href="#i-lab"/></svg></span><span><b>Converter lab</b><small>PWM buck, switch by switch</small></span></a>
+            <a class="dd-item" href="#/validation" data-route="validation" style="--i:2;--c:#00936a"><span class="dd-ic"><svg><use href="#i-val"/></svg></span><span><b>Validation</b><small>25 automatic checks</small></span></a>
+          </div>
+        </div>
+      </div>
+      <div class="dd">
+        <button class="top-link dd-btn" type="button" aria-expanded="false" aria-controls="dd-data">Data &amp; docs<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+        <div class="dd-panel" id="dd-data">
+          <div class="dd-grid one">
+            <a class="dd-item" href="#/weather" data-route="weather" style="--i:0;--c:#7a5ce0"><span class="dd-ic"><svg><use href="#i-db"/></svg></span><span><b>Weather data</b><small>What's stored in SQLite</small></span></a>
+            <a class="dd-item" href="#/method" data-route="method" style="--i:1;--c:#2f6fd0"><span class="dd-ic"><svg><use href="#i-book"/></svg></span><span><b>Method</b><small>Models and equations</small></span></a>
+            <a class="dd-item" href="#/report" data-route="report" style="--i:2;--c:#1e5a45"><span class="dd-ic"><svg><use href="#i-doc"/></svg></span><span><b>Report</b><small>Printable run summary</small></span></a>
+          </div>
+        </div>
+      </div>
+      <a class="top-link" href="#/about" data-route="about">About</a>
+    </nav>
+    <div class="nav-r">
+      <span class="srv" id="srv-state" title="Local server status"><i></i><span>Checking…</span></span>
+      <div class="dd run-dd">
+        <button class="btn btn-primary sm dd-btn" id="run-open" type="button" aria-expanded="false" aria-controls="run-panel"><svg><use href="#i-play"/></svg><span>Run a day</span></button>
+        <div class="dd-panel run-panel" id="run-panel" role="group" aria-label="Weather and run controls">
+          <p class="rp-h">Simulate real Sulur weather</p>
+          <div class="ctx">
+            <label class="ctx-date"><span>From</span><input type="date" id="d-start"></label>
+            <label class="ctx-date"><span>To</span><input type="date" id="d-end"></label>
+          </div>
+          <div class="rp-btns">
+            <button class="btn btn-ghost sm" id="btn-fetch" title="Fetch Open-Meteo weather for these dates and store it in SQLite"><svg><use href="#i-cloud"/></svg><span>1 · Get weather</span></button>
+            <button class="btn btn-primary sm" id="btn-run" disabled><svg><use href="#i-play"/></svg><span>2 · Run</span></button>
+          </div>
+          <button class="btn btn-soft sm wide" id="btn-params" aria-controls="drawer" aria-expanded="false"><svg><use href="#i-sliders"/></svg><span>Edit system design</span></button>
+          <div id="wx-status" class="status-line" role="status" aria-live="polite">Pick dates, press Get weather, then Run.</div>
+        </div>
+      </div>
+      <button class="icon-btn nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+
+<!-- ================= MAIN ================= -->
+<div class="main">
+  <div class="page-head" id="page-head"><h1 id="page-title">Overview</h1><p id="page-sub" class="muted"></p></div>
+  <div id="server-banner" class="banner" hidden></div>
+
+  <main id="main">
+
+  <!-- ================= OVERVIEW ================= -->
+  <section class="page page-home" data-page="home">
+    <!-- full-bleed hero: dark technical background, bold type, floating cards -->
+    <div class="hero">
+      <svg class="hero-art" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="hx-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#06140f"/><stop offset=".55" stop-color="#0a2219"/><stop offset="1" stop-color="#0d2b22"/></linearGradient>
+          <radialGradient id="hx-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset=".35" stop-color="#f1b33c" stop-opacity=".22"/><stop offset="1" stop-color="#f1b33c" stop-opacity="0"/></radialGradient>
+          <radialGradient id="hx-teal" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1f8f6a" stop-opacity=".35"/><stop offset="1" stop-color="#1f8f6a" stop-opacity="0"/></radialGradient>
+          <linearGradient id="hx-rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd27a" stop-opacity="0"/><stop offset=".5" stop-color="#ffe3a3"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient>
+          <linearGradient id="hx-planet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3327"/><stop offset=".25" stop-color="#081a13"/><stop offset="1" stop-color="#050f0b"/></linearGradient>
+          <pattern id="hx-grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity=".05" stroke-width="1"/></pattern>
+          <radialGradient id="hx-fade" cx=".62" cy=".42" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+          <mask id="hx-mask"><rect width="1440" height="800" fill="url(#hx-fade)"/></mask>
+        </defs>
+        <rect width="1440" height="800" fill="url(#hx-bg)"/>
+        <rect width="1440" height="800" fill="url(#hx-grid)" mask="url(#hx-mask)"/>
+        <circle class="hx-glow" cx="1010" cy="690" r="520" fill="url(#hx-sun)"/>
+        <circle cx="140" cy="120" r="420" fill="url(#hx-teal)"/>
+        <!-- energy traces: thin circuit lines with travelling pulses -->
+        <g class="hx-traces" fill="none" stroke="#7fd1ae" stroke-opacity=".22" stroke-width="1.2">
+          <path id="hx-t1" d="M760 120 H900 L960 180 H1180 L1230 230 H1440"/>
+          <path id="hx-t2" d="M820 300 H980 L1030 250 H1300"/>
+          <path id="hx-t3" d="M700 420 H880 L940 360 H1120 L1170 410 H1440"/>
+          <path id="hx-t4" d="M1060 60 V150 L1100 190 V300"/>
+        </g>
+        <g fill="#7fd1ae" fill-opacity=".5"><circle cx="900" cy="120" r="3"/><circle cx="1180" cy="180" r="3"/><circle cx="980" cy="300" r="3"/><circle cx="1300" cy="250" r="3"/><circle cx="880" cy="420" r="3"/><circle cx="1120" cy="360" r="3"/><circle cx="1100" cy="300" r="3"/></g>
+        <g class="hx-pulses">
+          <circle r="2.6" fill="#ffe3a3"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#hx-t1"/></animateMotion></circle>
+          <circle r="2.6" fill="#ffe3a3"><animateMotion dur="7.5s" begin="-3s" repeatCount="indefinite"><mpath href="#hx-t2"/></animateMotion></circle>
+          <circle r="2.6" fill="#9ef0c8"><animateMotion dur="8s" begin="-1s" repeatCount="indefinite"><mpath href="#hx-t3"/></animateMotion></circle>
+          <circle r="2.6" fill="#9ef0c8"><animateMotion dur="5s" begin="-2s" repeatCount="indefinite"><mpath href="#hx-t4"/></animateMotion></circle>
+        </g>
+        <!-- horizon: a planet edge lit by sunrise -->
+        <ellipse cx="1010" cy="1520" rx="1250" ry="880" fill="url(#hx-planet)"/>
+        <ellipse class="hx-rim" cx="1010" cy="1520" rx="1250" ry="880" fill="none" stroke="url(#hx-rim)" stroke-width="2"/>
+        <ellipse cx="1010" cy="1520" rx="1250" ry="880" fill="none" stroke="#ffd27a" stroke-opacity=".12" stroke-width="18" style="filter:blur(6px)"/>
+      </svg>
+      <canvas class="hero-dyson" id="dyson" aria-hidden="true"></canvas>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-in">
+        <p class="hero-kicker">Sulur, Coimbatore · 11.03° N 77.13° E</p>
+        <h2 class="hero-h">Every watt of a village solar microgrid, <span class="hl">simulated.</span></h2>
+        <p class="hero-lead">PV cells, MPPT, buck converter, LiFePO4 battery, inverter and grid backup, run minute by minute from real Open-Meteo weather stored in SQLite.</p>
+        <div class="cta-row">
+          <button class="btn btn-sun" id="btn-demo" type="button">Run yesterday in Sulur</button>
+          <a class="btn btn-glass" href="#/year">Simulate a whole year</a>
+        </div>
+        <p class="small hero-note" id="demo-note">One click: fetch yesterday's weather, store it, run the full simulation.</p>
+      </div>
+      <!-- glass result card (real numbers only after a run) -->
+      <div class="glass-card" id="hero-glass">
+        <span class="gc-l" id="hg-l">Latest run</span>
+        <span class="gc-v" id="hg-v">–</span>
+        <span class="gc-s" id="hg-s">No run yet. Press Run yesterday in Sulur.</span>
+        <svg class="gc-spark" viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true"><path id="hg-spark" d=""/></svg>
+        <div class="gc-row" id="hg-row"><span class="tag tag-sim">Simulated</span></div>
+      </div>
+      <!-- floating fact cards -->
+      <div class="float-card fc1" style="--d:0s"><svg><use href="#i-sim"/></svg><div><b id="fc-array">1,005 Wp</b><span>PV array</span></div></div>
+      <div class="float-card fc2" style="--d:-2s"><svg><use href="#i-lab"/></svg><div><b id="fc-bat">2.56 kWh</b><span>LiFePO4 battery</span></div></div>
+      <div class="float-card fc3" style="--d:-4s"><svg><use href="#i-val"/></svg><div><b>25 checks</b><span>run automatically</span></div></div>
+      <div class="float-card fc4" style="--d:-1s"><svg><use href="#i-db"/></svg><div><b>Open-Meteo</b><span>weather in SQLite</span></div></div>
+    </div>
+
+    <!-- one workbench card instead of four stacked sections: less scrolling -->
+    <div class="sec bench-sec" hidden>
+      <div class="bench-head">
+        <div class="sec-head"><p class="eyebrow">Inside the model</p><h2>From sunlight to the village load</h2><p class="muted" id="fc-sub">Every box is one stage of the model. After a run, each connector shows how much energy moved along it.</p></div>
+        <div class="stats" id="home-stats">
+          <div class="stat s-pv"><span class="stat-v" data-k="pv">–</span><span class="stat-l">PV energy harvested</span></div>
+          <div class="stat s-bat"><span class="stat-v" data-k="sf">–</span><span class="stat-l">Load met by solar</span></div>
+          <div class="stat s-grid"><span class="stat-v" data-k="eff">–</span><span class="stat-l">MPPT tracking</span></div>
+          <div class="stat s-ok"><span class="stat-v" data-k="res">–</span><span class="stat-l">Energy residual</span></div>
+          <p class="small muted stats-note" id="home-stats-note">Filled by your first run. Nothing is pre-filled.</p>
+        </div>
+      </div>
+      <div class="card bench">
+        <div class="seg" role="tablist" aria-label="Explore the model" id="bench-tabs">
+          <button role="tab" aria-selected="true" data-b="flow">Energy flow</button>
+          <button role="tab" aria-selected="false" data-b="replay">Replay the day</button>
+          <button role="tab" aria-selected="false" data-b="sun">Move the sun</button>
+          <span class="seg-ind" aria-hidden="true"></span>
+        </div>
+        <div class="bench-panel" data-bp="flow"><svg id="flowchart" viewBox="0 0 1120 360" role="img" aria-label="Energy flowchart of the microgrid"></svg></div>
+        <div class="bench-panel bench-two" data-bp="replay" hidden>
+      <div class="card flow-card" id="hero-live">
+        <div class="card-head"><h3>Replay the day</h3><span class="tag tag-sim">Simulated</span><span id="hero-when" class="muted small">No run yet</span><button class="btn btn-ghost sm" id="hf-replay" disabled>Replay the day</button></div>
+        <svg viewBox="0 0 420 230" class="hero-flow" aria-label="Power flow of the latest simulation run">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+          </defs>
+          <g class="hf-node" transform="translate(20,20)"><rect width="110" height="60" rx="14"/><text x="55" y="26">PV array</text><text x="55" y="46" class="v" id="hf-pv">–</text></g>
+          <g class="hf-node" transform="translate(290,20)"><rect width="110" height="60" rx="14"/><text x="55" y="26">AC load</text><text x="55" y="46" class="v" id="hf-load">–</text></g>
+          <g class="hf-node" transform="translate(20,150)"><rect width="110" height="60" rx="14"/><text x="55" y="26">Battery</text><text x="55" y="46" class="v" id="hf-bat">–</text></g>
+          <g class="hf-node" transform="translate(290,150)"><rect width="110" height="60" rx="14"/><text x="55" y="26">Grid backup</text><text x="55" y="46" class="v" id="hf-grid">–</text></g>
+          <g class="hf-bus" transform="translate(160,95)"><rect width="100" height="40" rx="20"/><text x="50" y="25">48 V DC bus</text></g>
+          <path class="hf-line pv" d="M130 50 C 160 50, 170 95, 185 98" marker-end="url(#ah)"/>
+          <path class="hf-line bat" d="M130 180 C 160 180, 170 135, 185 132"/>
+          <path class="hf-line load" d="M235 98 C 250 95, 260 50, 288 50" marker-end="url(#ah)"/>
+          <path class="hf-line grid" d="M345 150 L 345 82" marker-end="url(#ah)"/>
+        </svg>
+        <svg class="hf-sky" id="hf-sky" viewBox="0 0 420 70" hidden aria-label="Sun position and irradiance during the replay">
+          <path class="sky-arc" d="M20 62 Q 210 -38 400 62"/>
+          <line class="sky-ground" x1="10" y1="62" x2="410" y2="62"/>
+          <circle id="sky-sun" r="9" cx="20" cy="62"/>
+          <text id="sky-gti" x="410" y="14" text-anchor="end"></text>
+        </svg>
+        <div class="hf-clock" id="hf-clock" hidden><span id="hf-time" class="mono"></span><span class="hf-soc"><span id="hf-socbar"></span></span><span id="hf-soc" class="mono"></span></div>
+        <p class="small muted" id="hero-note">Run the simulator to fill this with the day's energy totals.</p>
+      </div>
+        </div>
+        <div class="bench-panel bench-two" data-bp="sun" hidden>
+      <div class="card sun-card" id="sun-demo">
+        <div class="card-head"><h3>Move the sun</h3><span class="tag tag-sim">Simulated</span></div>
+        <svg viewBox="0 0 440 250" class="sun-svg" aria-label="P-V curve of the PV array for the chosen irradiance and temperature">
+          <g id="sun-grid"></g>
+          <path id="sun-pv" fill="rgba(217,138,11,.16)" stroke="#d98a0b" stroke-width="2.5"/>
+          <path id="sun-iv" fill="none" stroke="#18211c" stroke-width="1.6" stroke-dasharray="4 4"/>
+          <line id="sun-mpp-v" stroke="#1e5a45" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle id="sun-mpp" r="7" fill="#ffffff" stroke="#1e5a45" stroke-width="3"/>
+          <g id="sun-icon" transform="translate(395,40)"><circle r="16" fill="#f1b33c"/><g id="sun-rays" stroke="#f1b33c" stroke-width="3" stroke-linecap="round"></g></g>
+          <text x="44" y="244" class="sun-ax">0 V</text><text id="sun-voc" x="420" y="244" class="sun-ax" text-anchor="end"></text>
+          <text x="10" y="20" class="sun-ax"><tspan fill="#d98a0b">━</tspan> Power   <tspan>╌</tspan> Current</text>
+        </svg>
+        <div class="sun-ctrl">
+          <label>Irradiance <output id="sun-g-o">800 W/m²</output><input type="range" id="sun-g" min="50" max="1100" step="10" value="800"></label>
+          <label>Air temperature <output id="sun-t-o">32 °C</output><input type="range" id="sun-t" min="15" max="45" step="1" value="32"></label>
+        </div>
+        <dl class="sun-read">
+          <div><dt>Max power</dt><dd id="sun-p">–</dd></div>
+          <div><dt>At voltage</dt><dd id="sun-v">–</dd></div>
+          <div><dt>Cell temp.</dt><dd id="sun-tc">–</dd></div>
+          <div><dt>Duty at 52 V</dt><dd id="sun-d">–</dd></div>
+        </dl>
+      </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LIVE ================= -->
+  <section class="page" data-page="live" hidden>
+    <div class="bar">
+      <p class="lead-s">Today's Open-Meteo data for Sulur (past hours: model analysis, later hours: forecast), simulated minute by minute, showing the current minute. <span class="tag tag-wx">Weather data</span> <span class="tag tag-sim">Simulated</span></p>
+      <div class="bar-r"><span class="mono clock" id="lv-clock">--:--</span><button class="btn btn-primary" id="lv-start">Start live view</button></div>
+    </div>
+    <div id="lv-status" class="note-line" role="status" aria-live="polite">Press Start live view (the local server must be running).</div>
+    <div class="live-wrap">
+      <div class="live-grid" id="lv-grid" hidden>
+        <div class="card lv-card lv-pv"><span class="lv-l">PV array</span><span class="lv-v" id="lv-pv">–</span><span class="lv-s" id="lv-pvs"></span></div>
+        <div class="card lv-card lv-bat"><span class="lv-l">Battery</span>
+          <svg viewBox="0 0 120 120" class="ring" aria-hidden="true"><circle cx="60" cy="60" r="50" class="ring-bg"/><circle cx="60" cy="60" r="50" class="ring-fg" id="lv-ring"/></svg>
+          <span class="lv-v ring-v" id="lv-soc">–</span><span class="lv-s" id="lv-bats"></span></div>
+        <div class="card lv-card lv-load"><span class="lv-l">AC load</span><span class="lv-v" id="lv-load">–</span><span class="lv-s" id="lv-loads"></span></div>
+        <div class="card lv-card lv-grid"><span class="lv-l">Grid backup</span><span class="lv-v" id="lv-grid-v">–</span><span class="lv-s" id="lv-mode"></span></div>
+        <div class="card lv-card lv-wx"><span class="lv-l">Weather now <span class="tag tag-wx">Open-Meteo</span></span><span class="lv-v" id="lv-gti">–</span><span class="lv-s" id="lv-temp"></span></div>
+        <div class="card lv-card lv-today"><span class="lv-l">Today so far</span><span class="lv-v" id="lv-epv">–</span><span class="lv-s" id="lv-etoday"></span></div>
+      </div>
+      <div class="card chart-card" id="lv-chart" hidden></div>
+    </div>
+  </section>
+
+  <!-- ================= SIMULATOR ================= -->
+  <section class="page" data-page="simulate" hidden>
+    <div id="results-empty" class="card empty">
+      <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h3>No simulation yet</h3>
+      <p class="muted">Open <b>Run a day</b> at the top right, press <b>Get weather</b>, then <b>Run</b>. Or try the one-click demo. The simulator never shows sample or placeholder curves.</p>
+      <button class="btn btn-sun" type="button" data-demo>Run yesterday in Sulur</button>
+    </div>
+    <div id="results" class="sim-layout" hidden>
+      <div class="kpis" id="kpis"></div>
+      <div class="card chart-shell">
+        <div class="chart-top">
+          <div class="tabs" role="tablist" id="chart-tabs" aria-label="Result charts">
+            <button role="tab" data-tab="wx" class="on" aria-selected="true">Weather</button>
+            <button role="tab" data-tab="pv" aria-selected="false" tabindex="-1">PV &amp; MPPT</button>
+            <button role="tab" data-tab="buck" aria-selected="false" tabindex="-1">Buck</button>
+            <button role="tab" data-tab="bat" aria-selected="false" tabindex="-1">Battery</button>
+            <button role="tab" data-tab="flow" aria-selected="false" tabindex="-1">Power flow</button>
+            <button role="tab" data-tab="eff" aria-selected="false" tabindex="-1">Efficiency</button>
+            <button role="tab" data-tab="bal" aria-selected="false" tabindex="-1">Energy balance</button>
+            <button role="tab" data-tab="loss" aria-selected="false" tabindex="-1">Losses</button>
+            <button role="tab" data-tab="econ" aria-selected="false" tabindex="-1">Savings &amp; CO₂</button>
+            <button role="tab" data-tab="iv" aria-selected="false" tabindex="-1">I–V curve</button>
+          </div>
+          <details class="menu">
+            <summary class="btn btn-ghost sm"><svg><use href="#i-dl"/></svg><span>CSV</span></summary>
+            <div class="menu-pop">
+              <button id="csv-ts">Time series</button>
+              <button id="csv-bal">Energy balance</button>
+              <button id="csv-wx">Weather input</button>
+            </div>
+          </details>
+        </div>
+        <div class="chart-area" id="chart-area" role="tabpanel" aria-live="polite"></div>
+        <p class="muted small run-meta" id="run-meta"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= YEAR ================= -->
+  <section class="page" data-page="year" hidden>
+    <div class="bar">
+      <p class="lead-s">Fetches the past 365 days of real Open-Meteo weather for Sulur (12 requests, stored in SQLite) and simulates every day of the year with your design, in a background thread. <span class="tag tag-wx">Weather data</span> <span class="tag tag-sim">Simulated</span></p>
+      <div class="bar-r"><button class="btn btn-primary" id="yr-run">Simulate the past year</button></div>
+    </div>
+    <div class="progress" id="yr-progress" hidden><span id="yr-bar"></span><em id="yr-step"></em></div>
+    <div id="yr-empty" class="card empty">
+      <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h3>One year of Sulur sunshine</h3>
+      <p class="muted">See how the same 1 kW system copes with summer, the monsoon and winter: monthly energy, a day-by-day calendar and the year's savings, all from stored weather.</p>
+    </div>
+    <div id="yr-out" class="year-layout" hidden>
+      <div class="kpis" id="yr-kpis"></div>
+      <div class="card chart-shell">
+        <div class="chart-top">
+          <div class="tabs" role="tablist" id="yr-tabs" aria-label="Year charts">
+            <button role="tab" data-yt="month" class="on" aria-selected="true">By month</button>
+            <button role="tab" data-yt="cal" aria-selected="false" tabindex="-1">Calendar</button>
+            <button role="tab" data-yt="sun" aria-selected="false" tabindex="-1">Sunshine vs harvest</button>
+          </div>
+          <button class="btn btn-ghost sm" id="yr-csv"><svg><use href="#i-dl"/></svg><span>Daily CSV</span></button>
+        </div>
+        <div class="chart-area" id="yr-chart"></div>
+        <div class="pills" id="yr-pills"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCENARIOS ================= -->
+  <section class="page" data-page="scenarios" hidden>
+    <div class="bar">
+      <p class="lead-s">What happens if the grid fails in the evening, the panels get dusty or the village adds load? Each card is a full simulation on the weather you loaded, with one change from your design.</p>
+      <div class="bar-r"><button class="btn btn-primary" id="sc-run" disabled>Run all scenarios</button></div>
+    </div>
+    <div class="progress" id="sc-progress" hidden><span id="sc-bar"></span><em id="sc-step"></em></div>
+    <div id="sc-empty" class="card empty">
+      <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h3>Load some weather first</h3>
+      <p class="muted">Run the simulator once (or the one-click demo), then compare seven what-if scenarios side by side.</p>
+    </div>
+    <div class="scen-layout" id="sc-out" hidden>
+      <div class="scen-grid" id="sc-grid"></div>
+      <div class="card chart-shell"><div class="chart-area" id="sc-chart"></div></div>
+    </div>
+  </section>
+
+  <!-- ================= SIZING ================= -->
+  <section class="page" data-page="sizing" hidden>
+    <div class="bar">
+      <p class="lead-s">One full simulation per battery size and module count, on your latest weather. Click a cell to load that design.</p>
+      <div class="bar-r">
+        <label class="inline">Show <select id="sz-metric">
+          <option value="sf">Load met by solar + battery (%)</option>
+          <option value="grid">Grid backup energy (kWh)</option>
+          <option value="curt">PV energy curtailed (kWh)</option>
+          <option value="socEnd">Battery SOC at end (%)</option>
+        </select></label>
+        <button class="btn btn-primary" id="sz-run" disabled>Run sizing sweep</button>
+      </div>
+    </div>
+    <div class="progress" id="sz-progress" hidden><span id="sz-bar"></span></div>
+    <div class="card chart-shell"><div class="chart-area" id="sz-chart"><div class="empty-chart muted">Run a simulation first, then press Run sizing sweep.</div></div>
+      <p class="small muted run-meta" id="sz-note">Each run starts at the initial SOC set in the design, so a single day partly reflects that starting charge. A week or more gives a fairer comparison.</p></div>
+  </section>
+
+  <!-- ================= LOAD PLANNER ================= -->
+  <section class="page" data-page="loads" hidden>
+    <div class="loads-layout">
+      <div class="card loads-card">
+        <div class="card-head"><h3>Appliances</h3><span class="muted small">Typical nameplate watts: edit them to match yours.</span></div>
+        <div class="appl-wrap"><table class="appl" id="ld-table"><thead><tr><th>Appliance</th><th>W</th><th>Qty</th><th>Use per hour</th><th>Hours on (tap to toggle)</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="row-actions"><button class="btn btn-ghost sm" id="ld-add">+ Add appliance</button><button class="btn btn-ghost sm" id="ld-reset">Reset list</button></div>
+      </div>
+      <div class="loads-side">
+        <div class="kpis kpis-3" id="ld-kpis"></div>
+        <div class="card chart-shell"><div class="chart-area" id="ld-chart"></div></div>
+        <div class="card apply-card"><p class="small muted">This is a user-defined load, not measured data. Applying it replaces the 24-hour profile in your design.</p><button class="btn btn-primary" id="ld-apply">Use this load in the simulator</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCHEMATIC ================= -->
+  <section class="page" data-page="schematic" hidden>
+    <div class="card schem-card">
+      <div class="schem-controls">
+        <button class="btn btn-ghost sm" id="sch-play">▶ Play day</button>
+        <input type="range" id="sch-t" min="0" max="0" value="0" aria-label="Time step">
+        <span id="sch-time" class="mono">–</span>
+        <span class="tag tag-sim">Simulated</span>
+      </div>
+      <div id="schematic"></div>
+      <p class="small muted" id="sch-note">Values appear once a simulation has run. Arrow direction shows the sign of each power flow.</p>
+    </div>
+  </section>
+
+  <!-- ================= CONVERTER LAB ================= -->
+  <section class="page" data-page="converter" hidden>
+    <div class="lab-layout">
+      <div class="card pad lab-form">
+        <p class="small">Solves the converter's differential equations at 400 points per switching period (20 kHz) with a PI loop holding the PV voltage at the MPPT reference.</p>
+        <div class="form-grid">
+          <label class="span2">Time from run <select id="lab-time"><option value="">(run a simulation first)</option></select></label>
+          <label>Irradiance (W/m²) <input type="number" id="lab-g" value="800" min="50" max="1300"></label>
+          <label>Ambient (°C) <input type="number" id="lab-t" value="30" min="0" max="50"></label>
+          <label>Battery SOC (%) <input type="number" id="lab-soc" value="60" min="5" max="100"></label>
+          <label>Inverter DC draw (W) <input type="number" id="lab-inv" value="0" min="0" max="1200"></label>
+          <label class="chk span2"><input type="checkbox" id="lab-cold"> Start from cold (soft start)</label>
+        </div>
+        <button class="btn btn-primary" id="lab-run">Simulate switching</button>
+        <div id="lab-summary" class="lab-summary"></div>
+      </div>
+      <div class="card chart-shell" id="lab-chart"><div class="empty-chart muted">Waveforms appear after you press Simulate switching.</div></div>
+    </div>
+  </section>
+
+  <!-- ================= VALIDATION ================= -->
+  <section class="page" data-page="validation" hidden>
+    <div class="bar">
+      <p class="lead-s">Component checks use the current design. Whole-system checks (energy balance, storage, interpolation) use your latest run.</p>
+      <div class="bar-r"><button class="btn btn-ghost sm" id="val-csv" disabled><svg><use href="#i-dl"/></svg><span>CSV</span></button><button class="btn btn-primary" id="val-run">Run all checks</button></div>
+    </div>
+    <div class="val-layout">
+      <div class="card val-score"><div id="val-summary" class="val-summary"><div class="score-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="ring-bg"/><circle cx="60" cy="60" r="50" class="ring-fg ok" id="val-ring"/></svg><span id="val-n">–</span></div><p class="muted small">Press Run all checks.</p></div></div>
+      <div class="card table-wrap scroll-y"><table class="tbl" id="val-table"><thead><tr><th>Group</th><th>Check</th><th>Model</th><th>Reference</th><th>Error</th><th>Tolerance</th><th>Result</th></tr></thead><tbody><tr><td colspan="7" class="muted">Press Run all checks.</td></tr></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ================= WEATHER DATA ================= -->
+  <section class="page" data-page="weather" hidden>
+    <div class="bar">
+      <p class="lead-s"><span class="tag tag-wx">Weather data</span> Straight from Open-Meteo: hourly means over the preceding hour, Asia/Kolkata time, tilted irradiance for an 11° south-facing array. Nothing here is simulated.</p>
+      <div class="bar-r"><button class="btn btn-ghost sm" id="wx-refresh">Refresh</button></div>
+    </div>
+    <div class="card chart-shell">
+      <div class="chart-top"><div class="tabs" role="tablist" id="wx-tabs" aria-label="Weather tables">
+        <button role="tab" data-wt="days" class="on" aria-selected="true">Stored days</button>
+        <button role="tab" data-wt="rows" aria-selected="false" tabindex="-1">Loaded rows</button>
+        <button role="tab" data-wt="log" aria-selected="false" tabindex="-1">Fetch log</button>
+      </div><span class="muted small" id="wx-rows-note"></span></div>
+      <div class="wx-panel scroll-y" data-wp="days"><table class="tbl" id="wx-days"><thead><tr><th>Day</th><th>Hours</th><th>Source</th><th>Fetched (UTC)</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="wx-panel scroll-y" data-wp="rows" hidden><table class="tbl mono-t" id="wx-rows"><thead><tr><th>Local time (hour ending)</th><th>GTI W/m²</th><th>GHI W/m²</th><th>DNI W/m²</th><th>DHI W/m²</th><th>Temp °C</th><th>Wind m/s</th><th>Cloud %</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+      <div class="wx-panel scroll-y" data-wp="log" hidden><table class="tbl" id="wx-log"><thead><tr><th>Fetched (UTC)</th><th>Range</th><th>Rows</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ================= METHOD ================= -->
+  <section class="page" data-page="method" hidden>
+    <div class="method-layout">
+      <nav class="card method-nav" id="method-nav" aria-label="Method sections"></nav>
+      <div class="card prose method-body" id="method-body">
+        <article data-m="Pipeline">
+          <h3>How the simulation works</h3>
+          <ol class="steps">
+            <li><span class="step-n">1</span><b>Weather in</b><p>Hourly plane-of-array irradiance, temperature and wind for Sulur come from Open-Meteo and are saved with timestamps in SQLite.</p></li>
+            <li><span class="step-n">2</span><b>PV &amp; MPPT</b><p>The single-diode model gives the I–V curve every minute; perturb-and-observe hunts for the maximum power point.</p></li>
+            <li><span class="step-n">3</span><b>Buck &amp; battery</b><p>A synchronous PWM buck sets the PV voltage and charges a 16-cell LiFePO4 pack with CC/CV limits and low-voltage disconnect.</p></li>
+            <li><span class="step-n">4</span><b>Inverter &amp; grid</b><p>The inverter feeds the 230 V load; when the battery is empty or the load too big, the grid takes over.</p></li>
+          </ol>
+          <p>The engine (<code>web/js/engine.js</code>) steps through time at a fixed interval (default 60 s). Inputs from Open-Meteo carry a <span class="tag tag-wx">Weather data</span> label; everything the model calculates carries a <span class="tag tag-sim">Simulated</span> label, and CSV exports keep the same split in their column names.</p>
+        </article>
+        <article data-m="PV array" hidden>
+          <h3>1. PV array: single-diode model</h3>
+          <div class="eq">I = I<sub>ph</sub> − I<sub>0</sub>[exp((V + I·R<sub>s</sub>) / (n·N<sub>c</sub>·V<sub>t</sub>)) − 1] − (V + I·R<sub>s</sub>) / R<sub>sh</sub></div>
+          <p>R<sub>s</sub>, R<sub>sh</sub>, I<sub>ph</sub> and I<sub>0</sub> are extracted from the module datasheet so the curve passes exactly through (0, I<sub>sc</sub>), (V<sub>oc</sub>, 0) and (V<sub>mp</sub>, I<sub>mp</sub>) with dP/dV = 0 at V<sub>mp</sub>; the diode ideality factor is lowered towards 1 if needed to make that exact. I<sub>ph</sub> scales with irradiance and the I<sub>sc</sub> temperature coefficient; I<sub>0</sub> is recomputed from the V<sub>oc</sub> temperature coefficient (Villalva et al., 2009). Cell temperature uses the NOCT model T<sub>c</sub> = T<sub>a</sub> + (NOCT − 20)/800 · G. Soiling reduces irradiance by a fixed percentage. The current at each voltage is solved by Newton's method; the true MPP by golden-section search.</p>
+        </article>
+        <article data-m="MPPT" hidden>
+          <h3>2. Maximum power point tracking</h3>
+          <p>Perturb and observe on the PV voltage reference: step ΔV, keep going if power rose, reverse if it fell. The tracker runs a set number of perturbations per time step (default 30 per minute, one every 2 s), and the step's energy is the average over those perturbations, so oscillation around the MPP costs real energy. Tracking efficiency = harvested energy ÷ true MPP energy, over the steps where the battery was not full.</p>
+          <p>When the battery cannot accept more (CV limit, SOC ceiling or C-rate), the controller leaves the MPP and moves to the higher-voltage side of the curve until PV power equals what the bus can use. That energy is reported as curtailment, not as tracking loss.</p>
+        </article>
+        <article data-m="Buck converter" hidden>
+          <h3>3. Synchronous PWM buck converter</h3>
+          <div class="eq">D = (V<sub>bus</sub> + I<sub>L</sub>(R<sub>ds</sub> + R<sub>L</sub>)) / V<sub>pv</sub> &nbsp;&nbsp; ΔI<sub>L</sub> = (V<sub>pv</sub> − V<sub>bus</sub>)·D / (L·f<sub>sw</sub>)</div>
+          <div class="eq">P<sub>loss</sub> = (I<sub>L</sub>² + ΔI<sub>L</sub>²/12)(R<sub>ds</sub> + R<sub>L</sub>) + ½·V<sub>pv</sub>·I<sub>L</sub>·t<sub>sw</sub>·f<sub>sw</sub> + P<sub>fixed</sub></div>
+          <p>The averaged model above is used in the time series. The converter lab solves the switched circuit (input capacitor, inductor, output capacitor, battery) directly with Heun's method at 8 MHz and is checked against the averaged model on the validation page.</p>
+        </article>
+        <article data-m="Battery" hidden>
+          <h3>4. Battery and charge controller</h3>
+          <div class="eq">V<sub>t</sub> = OCV(SOC) + I·R &nbsp;&nbsp; P<sub>t</sub> = V<sub>t</sub>·I &nbsp;⇒&nbsp; V<sub>t</sub> = (OCV + √(OCV² + 4·R·P<sub>t</sub>)) / 2</div>
+          <p>16-cell LiFePO4 pack with a typical OCV–SOC curve, coulomb counting with 99% charge efficiency, and I²R loss. Charge current is limited by C-rate, by the constant-voltage set-point (current tapers as OCV rises) and by the SOC ceiling. Discharge stops at the SOC floor (low-voltage disconnect) and reconnects above the hysteresis level.</p>
+        </article>
+        <article data-m="Bus, inverter, grid" hidden>
+          <h3>5. DC bus, inverter, load and grid</h3>
+          <div class="eq">P<sub>buck,out</sub> = P<sub>inv,dc</sub> + P<sub>battery</sub> &nbsp;&nbsp; P<sub>inv,loss</sub> = P<sub>0</sub> + k<sub>1</sub>·P<sub>ac</sub> + k<sub>2</sub>·P<sub>ac</sub>²/P<sub>rated</sub></div>
+          <p>The DC bus voltage is the battery terminal voltage, found by iterating with the converter losses. The AC load follows an editable 24-hour profile (or one built in the Load planner). A transfer switch moves the load to the grid during low-voltage disconnect, above the inverter's rating, or when the battery hits its discharge limit. Optional outage hours remove the grid so unserved energy shows up.</p>
+        </article>
+        <article data-m="Energy balance" hidden>
+          <h3>6. Energy conservation</h3>
+          <div class="eq">E<sub>PV</sub> + E<sub>grid</sub> + E<sub>unserved</sub> = E<sub>load</sub> + E<sub>buck loss</sub> + E<sub>battery loss</sub> + E<sub>inverter loss</sub> + ΔE<sub>battery</sub></div>
+          <p>This identity is checked at every step and over the whole run. Stored battery energy is cross-checked against an independent integral of the OCV curve.</p>
+        </article>
+        <article data-m="Weather input" hidden>
+          <h3>7. Weather input</h3>
+          <p>Open-Meteo supplies hourly global tilted irradiance (tilt 11°, azimuth 0° = south; isotropic sky, 20% albedo), temperature at 2 m and wind at 10 m. Radiation values are means of the preceding hour, so each is placed at the half hour before linear interpolation; the validation page reports how much irradiance energy the interpolation changed. Dates within about three months use the forecast API (which includes recent past days); older dates use the ERA5 archive API.</p>
+        </article>
+        <article data-m="Year, scenarios, loads" hidden>
+          <h3>8. Year view, scenarios, load planner, savings and live view</h3>
+          <p><b>Year in Sulur</b> fetches 365 days of hourly weather in monthly requests and runs the same engine in a Web Worker with a 5-minute step, so the page stays responsive. On a test year the 5-minute result differed from the 60-second result by about 0.25% in PV energy. Daily figures are summed from the simulated series by local date.</p>
+          <p><b>Scenarios</b> each change one parameter of your design (grid outage hours, soiling, load scale, battery size, module count) and rerun the full simulation on the same weather.</p>
+          <p><b>Load planner</b>: hourly average watts = Σ appliance watts × quantity × minutes used per hour ÷ 60. Default watts are typical nameplate ratings for common household appliances and are meant to be edited.</p>
+          <p><b>Savings</b> = AC energy delivered by the inverter × your grid tariff. <b>CO₂ avoided</b> = the same energy × the grid emission factor (default 0.727 kg/kWh, CEA CO₂ Baseline Database v20, FY 2023-24 weighted average). Payback divides your system cost by the average daily saving × 365. The <b>live view</b> simulates today from Open-Meteo model data (analysis for past hours, forecast for later hours) and shows the current minute.</p>
+        </article>
+        <article data-m="Credits & limits" hidden>
+          <h3>Ideas borrowed (no code copied)</h3>
+          <ul>
+            <li>Loss diagram: the PVsyst loss diagram and Sandia PVPMC waterfall analysis.</li>
+            <li>Sizing sweep over battery and PV size: MiGRIDS (UAF ACEP, MIT licence) and Microgrids.py (MIT licence).</li>
+            <li>Live "digital twin" view of a running system: Vessim (TU Berlin).</li>
+            <li>Calendar of daily yield: common PV monitoring portals.</li>
+            <li>Landing layout (full-bleed hero, floating cards, peeking slider, connected flowchart, option picker): the team's Figma moodboard of public websites. Artwork, icons and text here were drawn and written for GramGrid.</li>
+          </ul>
+          <p class="small muted">All code in this project was written for it; the projects above were used only for feature ideas.</p>
+          <h3>Limitations</h3>
+          <ul>
+            <li>Module parameters are representative datasheet values for a generic 72-cell 335 Wp module; replace them with your actual module.</li>
+            <li>No partial shading, module mismatch or bypass diodes; DC and AC wiring losses are not modelled.</li>
+            <li>The AC load profile is user-defined (not measured). Reactive power only scales the inverter's current and rating.</li>
+            <li>Battery ageing and temperature effects on capacity are not included.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= REPORT ================= -->
+  <section class="page" data-page="report" hidden>
+    <div class="card prose report" id="report">
+      <p class="muted">Run a simulation to generate the report.</p>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="page" data-page="about" hidden>
+    <div class="about-layout">
+      <div class="card about-hero">
+        <p class="eyebrow">About GramGrid</p>
+        <h2 class="about-title">Built by a team of three, <span class="hl">one watt at a time.</span></h2>
+        <p class="lead">Our engineering project: a 1 kW solar microgrid for Sulur, Coimbatore, simulated in the browser from real Open-Meteo weather, from the PV cells through the buck converter, battery and inverter to the village load and grid backup.</p>
+      </div>
+      <ul class="team">
+        <li class="member" style="--i:0"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="orbit" cx="50" cy="50" r="46"/><circle class="planet" cx="50" cy="4" r="4"/></svg><span>HA</span></div><h3>Harsha</h3><p class="role"><b>Project Lead</b></p></li>
+        <li class="member" style="--i:1"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="orbit" cx="50" cy="50" r="46"/><circle class="planet" cx="50" cy="4" r="4"/></svg><span>YA</span></div><h3>Yashwanth</h3><p class="role"><b>Project Lead</b></p></li>
+        <li class="member" style="--i:2"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="orbit" cx="50" cy="50" r="46"/><circle class="planet" cx="50" cy="4" r="4"/></svg><span>CS</span></div><h3>Chenna Shishir</h3><p class="role"><b>UI Designer</b><br>UI redesign, animation direction and testing</p></li>
+      </ul>
+      <div class="about-strip card">
+        <div><span class="as-v">1 kW</span><span class="as-l">PV array, 3 × 335 Wp</span></div>
+        <div><span class="as-v">2.56 kWh</span><span class="as-l">LiFePO4 battery, 16S 50 Ah</span></div>
+        <div><span class="as-v">1 440</span><span class="as-l">simulated minutes per day</span></div>
+        <div><span class="as-v">25</span><span class="as-l">validation checks</span></div>
+      </div>
+    </div>
+  </section>
+
+  </main>
+</div>
+</div>
+
+<!-- ================= DESIGN DRAWER ================= -->
+<aside class="drawer" id="drawer" aria-label="System design parameters" hidden>
+  <div class="drawer-head"><div><h3>System design</h3><p class="small muted">Changes are saved in this browser. Press Run to apply.</p></div><button class="icon-btn" id="drawer-close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div class="params" id="params"></div>
+</aside>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="vendor/plotly.min.js"></script>
+<script>if (!window.Plotly) document.write('<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"><\/script>');</script>
+<script src="js/engine.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/schematic.js"></script>
+<script src="js/app.js"></script>
+<script src="js/features.js"></script>
+<script src="js/landing.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/dyson.js"></script>
+</body>
+</html>
