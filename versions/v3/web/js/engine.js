@@ -28,9 +28,12 @@
     pv: {
       // Representative datasheet values of a generic 72-cell poly-Si 335 Wp module.
       module: { Pmp: 335, Vmp: 37.4, Imp: 8.96, Voc: 46.1, Isc: 9.47,
-                kIpct: 0.05, kVpct: -0.31, Ncells: 72, NOCT: 45, n: 1.3 },
+                kIpct: 0.05, kVpct: -0.31, Ncells: 72, NOCT: 45, n: 1.3, areaM2: 1.94 },
       Ns: 3, Np: 1,          // 3 in series -> 1005 Wp, Vmp ~ 112 V
-      soilingPct: 2          // irradiance lost to soiling before reaching the cells
+      soilingPct: 2,         // irradiance lost to soiling before reaching the cells
+      reflectPct: 3,         // light reflected by the glass over a year (pvlib's physical IAM model gives 3.0 % for this site and tilt)
+      lossPct: 7             // power lost between the modules and the converter. PVWatts defaults: mismatch 2, wiring 2,
+                             // connectors 0.5, first-year light fade 1.5, label tolerance 1 (6.8 % together)
     },
     buck: { fsw: 20000, L: 250e-6, RL: 0.025, Rds: 0.040, tSw: 80e-9, Pfix: 1.5,
             Dmax: 0.95, Cin: 470e-6, Cout: 220e-6 },
@@ -46,8 +49,8 @@
     },
     grid: { available: true, outageHours: '' },
     // Economics/CO2 are user inputs: tariff in Rs/kWh, grid CO2 factor in kg/kWh
-    // (default 0.727 = CEA CO2 Baseline Database v20, FY2023-24 weighted average), capex in Rs (0 = not set).
-    econ: { tariff: 6.0, co2: 0.727, capexRs: 0 },
+    // (default 0.675 = CEA CO2 Baseline Database v22, FY2025-26 weighted average), capex in Rs (0 = not set).
+    econ: { tariff: 6.0, co2: 0.675, capexRs: 0 },
     sim: { dtSec: 60 }
   };
 
@@ -148,8 +151,14 @@
       this.m = Object.assign({}, this.m, { n: this.p.n });
       this.Ns = cfg.Ns; this.Np = cfg.Np;
       this.ratedW = this.m.Pmp * this.Ns * this.Np;
+      this.k = 1 - (cfg.lossPct || 0) / 100;   // share of the module power that reaches the converter
     }
-    cellTemp(G, Tamb) { return Tamb + (this.m.NOCT - 20) / 800 * G; }  // NOCT model
+    // NOCT model with wind and the power taken out as electricity (Duffie & Beckman, as used in NREL's SAM).
+    // Weather files give wind at 10 m. On a one-storey roof it is about half of that; NOCT itself is defined at 1 m/s.
+    cellTemp(G, Tamb, wind10) {
+      const v = wind10 == null ? 1 : 0.51 * wind10, eta = this.m.Pmp / (1000 * this.m.areaM2);
+      return Tamb + (this.m.NOCT - 20) / 800 * G * (1 - eta / 0.9) * 9.5 / (5.7 + 3.8 * v);
+    }
     // module parameters at irradiance G (W/m^2, on the cells) and cell temperature Tc (degC)
     state(G, Tc) {
       const m = this.m, p = this.p;
@@ -176,7 +185,7 @@
     }
     current(V, s) {           // array current at array voltage V
       if (s.Iph <= 0) return 0;
-      return this.Np * this.moduleCurrent(V / this.Ns, s);
+      return this.k * this.Np * this.moduleCurrent(V / this.Ns, s);
     }
     voc(s) {
       if (s.Iph <= 0) return 0;
@@ -324,7 +333,7 @@
     const rows = weather.slice().sort((a, b) => a.ts - b.ts);
     if (rows.length < 2) throw new Error('Need at least 2 hourly weather rows to simulate.');
     const tG = rows.map(r => r.ts - 1800), G = rows.map(r => Math.max(0, r.gti));
-    const tT = rows.map(r => r.ts), T = rows.map(r => r.temp_c), W = rows.map(r => r.wind_ms == null ? 0 : r.wind_ms);
+    const tT = rows.map(r => r.ts), T = rows.map(r => r.temp_c), W = rows.map(r => r.wind_ms == null ? 1 / 0.51 : r.wind_ms);   // no wind data: the 1 m/s at the panel that NOCT assumes
     const t0 = win && win.t0 != null ? win.t0 : rows[0].ts - 3600;
     const t1 = win && win.t1 != null ? win.t1 : rows[rows.length - 1].ts;
     if (rows[0].ts - 3600 > t0 || rows[rows.length - 1].ts < t1) throw new Error('The weather data does not cover this whole period.');
@@ -355,7 +364,7 @@
     const bat = new Battery(P.battery);
     const b = P.buck, inv = P.inverter;
     const outage = parseOutage(P.grid.outageHours);
-    const soil = 1 - P.pv.soilingPct / 100;
+    const soil = 1 - P.pv.soilingPct / 100, clear = 1 - P.pv.reflectPct / 100;
 
     let Vref = 0, dir = -1, Pprev = 0;
     const ts = [];
@@ -363,14 +372,14 @@
       'busV', 'batP', 'batI', 'batV', 'batOCV', 'soc', 'batLoss', 'invDC', 'invAC', 'invEff', 'invLoss', 'iac', 'load', 'grid', 'unserved',
       'mode', 'chgLimit'].forEach(k => S[k] = []);
     const E = { availTracked: 0, pvTracked: 0, pvAvail: 0, pv: 0, curtail: 0, mpptLoss: 0, buckLoss: 0, buckOut: 0, batCharge: 0, batDischarge: 0, batLossR: 0, batLossC: 0,
-      dChem: 0, invIn: 0, invLoss: 0, invOut: 0, load: 0, grid: 0, unserved: 0, nominal: 0, afterSoil: 0 };
+      dChem: 0, invIn: 0, invLoss: 0, invOut: 0, load: 0, grid: 0, unserved: 0, nominal: 0, afterSoil: 0, afterGlass: 0, arrayLoss: 0 };
     let maxResidualW = 0;
     const soc0 = bat.soc;
 
     for (const st of inp.steps) {
       const hourLocal = Math.floor((((st.ts + tzOff) % 86400) + 86400) % 86400 / 3600);
-      const Geff = st.gti * soil;
-      const Tc = pv.cellTemp(Geff, st.temp);
+      const Geff = st.gti * soil * clear;            // light that reaches the cells
+      const Tc = pv.cellTemp(st.gti, st.temp, st.wind);
       const s = pv.state(Geff, Tc);
       const mpp = Geff > 1 ? pv.mpp(s) : { V: 0, I: 0, P: 0, Voc: 0 };
 
@@ -447,8 +456,8 @@
       maxResidualW = Math.max(maxResidualW, Math.abs(res));
 
       const h = dt / 3600;
-      E.nominal += pv.ratedW * st.gti / G_REF * h; E.afterSoil += pv.ratedW * Geff / G_REF * h;   // STC-rated energy for this irradiance (loss-diagram reference)
-      E.pvAvail += mpp.P * h; E.pv += pvP * h; E.curtail += curtailP * h;
+      E.nominal += pv.ratedW * st.gti / G_REF * h; E.afterSoil += pv.ratedW * st.gti * soil / G_REF * h; E.afterGlass += pv.ratedW * Geff / G_REF * h;   // STC-rated energy for this irradiance (loss-diagram reference)
+      E.arrayLoss += mpp.P * (1 / pv.k - 1) * h; E.pvAvail += mpp.P * h; E.pv += pvP * h; E.curtail += curtailP * h;
       if (curtailP === 0) { E.mpptLoss += Math.max(0, mpp.P - pvP) * h; E.availTracked += mpp.P * h; E.pvTracked += pvP * h; }
       E.buckLoss += buckLoss * h; E.buckOut += pBuckOut * h;
       if (pBatTerm >= 0) E.batCharge += pBatTerm * h; else E.batDischarge += -pBatTerm * h;
@@ -506,7 +515,7 @@
   function simulateBuckSwitching(cfg) {
     const P = deepMerge(DEFAULTS, cfg.params || {});
     const b = P.buck, pv = new PVArray(P.pv), bat = new Battery(deepMerge(P.battery, { socInit: cfg.soc }));
-    const s = pv.state(cfg.G * (1 - P.pv.soilingPct / 100), cfg.Tc != null ? cfg.Tc : pv.cellTemp(cfg.G, cfg.Tamb));
+    const s = pv.state(cfg.G * (1 - P.pv.soilingPct / 100) * (1 - P.pv.reflectPct / 100), cfg.Tc != null ? cfg.Tc : pv.cellTemp(cfg.G, cfg.Tamb));
     const mpp = pv.mpp(s);
     const Vref = cfg.Vref || mpp.V;
     const E = bat.ocv(), R = P.battery.R;

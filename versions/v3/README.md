@@ -19,7 +19,7 @@ Unzip the folder and double-click `START_HERE.html`. It opens in Chrome, Edge or
 | Your place | Run it for any other town or village. Drop in a filled data sheet, find a city, district or town by name, or type the numbers in. The page lists what to gather, shows what it read, then works through the days on screen. Every other page then uses that place, until you press the name at the top to go back to Sulur. |
 | Village | Six buildings with the same system, each alone or sharing one line. |
 | Year | The same home over 364 real days, what would improve it most, how the battery ages over 15 years, and what the spare sunshine could earn. |
-| Engineering | Circuit with live values, interactive graphs, converter lab, panel lab, 25 checks, weather data, method, CSV files, and a one-page report to print or save as PDF. |
+| Engineering | Circuit with live values, interactive graphs, converter lab, panel lab, 26 checks, weather data, method, CSV files, and a one-page report to print or save as PDF. |
 | Team | Who made it. |
 
 ## Use it for another place
@@ -30,9 +30,9 @@ Unzip the folder and double-click `START_HERE.html`. It opens in Chrome, Edge or
 
 `data_sheet/Example_Jaisalmer.xlsx` is already filled in with 364 days of real hourly weather, so you can try it straight away. A CSV file downloaded from open-meteo.com works too.
 
-The page says which values were missing and which standard values it used instead. With only monthly averages it builds typical days, so the answer is a little less exact: Sulur gives 75.3% from its monthly averages and 74.0% from its hourly data.
+The page says which values were missing and which standard values it used instead. With only monthly averages it builds typical days, so the answer is a little less exact: Sulur gives 74.6% from its monthly averages and 73.1% from its hourly data.
 
-The home in the Jaisalmer example gets 73% of its power from the sun over the 364 days (1,485 kWh made, 498 kWh bought). The same home in Sulur gets 71%. It uses a little more power than the standard Sulur home, so do not compare it with the 74% below.
+The home in the Jaisalmer example gets 73% of its power from the sun over the 364 days (1,472 kWh made, 509 kWh bought). The same home in Sulur gets 70%. It uses a little more power than the standard Sulur home, so do not compare it with the 73% below.
 
 **Find a town.** 191 places have a year of real hourly weather stored inside, so they work without internet: the state capitals, some other big cities, and every district headquarters of Karnataka, Andhra Pradesh, Tamil Nadu, Telangana, Kerala and Puducherry. The search forgives spelling and knows old names, so "belgavi" and "Belgaum" both find Belagavi. It also knows about 6,800 other Indian towns and the world's capitals. For those it gets the weather from Open-Meteo. If that cannot be reached, it uses the nearest stored place within 60 km and says so.
 
@@ -42,19 +42,27 @@ The home in the Jaisalmer example gets 73% of its power from the sun over the 36
 
 | Period | Panels made | From solar | Bought from the grid |
 |---|---|---|---|
-| 8 Dec 2026 | 3.74 kWh | 94.8% | 0.24 kWh |
-| 22 Dec 2026 | 3.75 kWh | 95.1% | 0.23 kWh |
-| 24 Dec 2025 to 22 Dec 2026 | 1,359 kWh | 74% | 436 kWh |
+| 8 Dec 2026 | 3.72 kWh | 94.5% | 0.25 kWh |
+| 22 Dec 2026 | 3.73 kWh | 94.7% | 0.24 kWh |
+| 24 Dec 2025 to 22 Dec 2026 | 1,342 kWh | 73% | 451 kWh |
 
-A single day starts with the battery at 60%. Over a year the battery has to earn every charge, so the year figure is lower and more honest. Doubling the battery lifts the year to about 96%. One more panel only lifts it to about 76%.
+A single day starts with the battery at 60%. Over a year the battery has to earn every charge, so the year figure is lower and more honest. Doubling the battery lifts the year to about 94%. One more panel only lifts it to about 75%.
 
-**The village.** With the standard design, six buildings working alone get 83% of their power from the sun over the year and buy 1,439 kWh from the grid. Sharing one line they get 98% and buy 153 kWh, because the classroom, shop and pump use little power in the evening, when the homes need it most. The hourly use of the other five buildings is assumed, and losses in the shared wires are left out.
+**The village.** With the standard design, six buildings working alone get 82% of their power from the sun over the year and buy 1,489 kWh from the grid. Sharing one line they get 97% and buy 225 kWh, because the classroom, shop and pump use little power in the evening, when the homes need it most. The hourly use of the other five buildings is assumed, and losses in the shared wires are left out.
 
-**Battery life.** At 277 full cycles a year the battery holds about 79% of its size after 10 years, and the sun then runs 66% of the home. This assumes 6,000 full cycles to 80% (you can change it) and 20% fade from age alone in 17 years at about 30 °C, taken between the published values for 25 °C and 40 °C in Energies 2021, 14, 1732.
+**Battery life.** At 275 full cycles a year the battery holds about 79% of its size after 10 years, and the sun then runs 65% of the home. This assumes panels that lose 0.5% a year, 6,000 full cycles to 80% (you can change it) and 20% fade from age alone in 17 years at about 30 °C, taken between the published values for 25 °C and 40 °C in Energies 2021, 14, 1732.
 
-**Selling spare sunshine.** About 515 kWh a year could go to the grid. The price is a slider. ₹3.61 a unit was the Tamil Nadu rate for systems up to 10 kW in 2021, so check the current one.
+**Selling spare sunshine.** About 408 kWh a year could go to the grid. The price is a slider. ₹3.61 a unit was the Tamil Nadu rate for systems up to 10 kW in 2021, so check the current one.
 
-**Change from the earlier version.** The earlier version asked Open-Meteo for India time and got each hour labelled 30 minutes early, because India is 5 hours 30 minutes from UTC. This version asks in UTC. For 8 Dec the solar share is now 94.8% instead of 92.6%.
+**Change from the earlier version.** The earlier version asked Open-Meteo for India time and got each hour labelled 30 minutes early, because India is 5 hours 30 minutes from UTC. This version asks in UTC. It also counts glass reflection, wiring and mismatch losses, and cooling by wind, which the earlier version left out. For 8 Dec the solar share is now 94.5% instead of 92.6%.
+
+## How accurate is it
+
+* **Second opinion.** The panels' best-point energy over the stored year is 1,772 kWh here and 1,768 kWh in pvlib, a separate open-source solar library, with a real 335 W module and the same weather and losses. `tools/check_with_pvlib.py` repeats the comparison.
+* **Losses counted.** Dust 2%, glass reflection 3%, wiring, mismatch, connectors, first-year fading and label tolerance 7% (the values used by NREL's PVWatts), heat, MPPT, converter, battery and inverter. All can be changed under "All values".
+* **Panel temperature** follows air temperature, sunlight and wind.
+* **Energy balance.** Everything that goes in comes out as use, loss or stored charge, to less than a millionth of a watt-hour.
+* **What limits it.** The weather is from a model, not a sensor on the roof, and the home use is assumed. Those two matter more than anything in the electrical model.
 
 ## What is real and what is assumed
 
@@ -72,7 +80,7 @@ A single day starts with the battery at 60%. Over a year the battery has to earn
 
 ## Files
 
-* `web/js/engine.js` is the electrical simulation. `web/js/validation.js` holds the 25 checks.
+* `web/js/engine.js` is the electrical simulation. `web/js/validation.js` holds the 26 checks.
 * `web/js/dyson.js` draws the sun: a star of moving plasma inside a half-built Dyson sphere.
 * `web/js/stage.js`, `village3d.js` and `bench.js` are the 3D home, the village and the see-inside parts. `village.js` works out the sharing.
 * `web/js/place.js` is the "Your place" page and `web/js/sheet.js` reads and checks the data sheet.
@@ -80,6 +88,7 @@ A single day starts with the battery at 60%. Over a year the battery has to earn
 * `web/data/sulur-year.js` is the stored weather of Sulur.
 * `tools/make_sheets.py` made the two data sheets, and `tools/make_places.py` made the town lists and their weather.
 * `server.py` is the optional local server, standard library only.
+* `tools/check_with_pvlib.py` compares a year of panel output with pvlib.
 * `node tests/validate_node.js` runs the checks from a terminal.
 
 ## Credits

@@ -13,7 +13,7 @@
   App.params = P => { const o = { pv: { Ns: P.modules, soilingPct: P.dust }, battery: { Ah: P.Ah, socInit: P.soc }, load: { scale: P.load }, grid: { available: P.grid !== 'off', outageHours: P.grid === 'cut' ? P.from + '-' + P.to : '' } }; if (P.profile) o.load.profileW = P.profile;
     for (const k in P.adv) { const a = k.split('.'); let t = o; a.slice(0, -1).forEach(q => t = t[q] || (t[q] = {})); t[a[a.length - 1]] = P.adv[k]; } return o; };
   App.simulate = P => GG.simulate(App.wx.rows, App.params(P), App.wx.win);
-  let pvC = null, pvK = ''; App.pv = r => { const k = JSON.stringify(r.params.pv); if (k !== pvK) { pvK = k; pvC = new GG.PVArray(r.params.pv); } return pvC; };
+  let pvC = null, pvK = ''; App.pv = (r, bare) => { const q = Object.assign({}, r.params.pv, bare ? { lossPct: 0 } : null), k = JSON.stringify(q); if (k !== pvK) { pvK = k; pvC = new GG.PVArray(q); } return pvC; };   // bare: the modules alone, without wiring and mismatch
 
   // run the current design on the current weather
   App.compute = function (keep) {

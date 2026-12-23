@@ -51,7 +51,7 @@
       for (let q = 0; q < 144; q++) { const s = SunPos.at(mid - shift + (q + .5) * 600, p.lat, p.lon), e = Math.max(0, Math.cos(s.H) - Math.cos(w)) * (s.up > 0 ? 1 : 0); P.push({ g: (a + b * Math.cos(s.H)) * e, d: e, Rb: s.up > .02 ? Math.min(5, facing(s, p.tilt, p.az) / s.up) : 0 }); }
       const G = P.reduce((x, q) => x + q.g, 0) || 1, D = P.reduce((x, q) => x + q.d, 0) || 1, lo = M.lo[m], hi = M.hi[m];
       for (let h = 0; h < 24; h++) { let g = 0, df = 0, t = 0; for (let j = h * 6; j < h * 6 + 6; j++) { const q = P[j], gg = q.g / G * H * 6, dd = Math.min(gg, q.d / D * Hd * 6); g += gg / 6; df += dd / 6; t += sky(gg, dd, q.Rb, p.tilt) / 6; }
-        rows.push({ ts: mid + 3600 * (h + 1), ghi: g, dhi: df, gti: t, temp_c: (lo + hi) / 2 + (hi - lo) / 2 * Math.cos((h + 1 - 15) / 12 * Math.PI), wind_ms: 0, cloud: clamp((.75 - K) / .55 * 100, 0, 100) }); }
+        rows.push({ ts: mid + 3600 * (h + 1), ghi: g, dhi: df, gti: t, temp_c: (lo + hi) / 2 + (hi - lo) / 2 * Math.cos((h + 1 - 15) / 12 * Math.PI), wind_ms: null, cloud: clamp((.75 - K) / .55 * 100, 0, 100) }); }
     }
     return rows;
   }
@@ -92,7 +92,7 @@
     const okT = hi.length === 12 && lo.length === 12 && hi.every(isFinite) && lo.every(isFinite); if (!okT) { N.push('Some temperatures are missing, so 32 °C by day and 22 °C at night are used for those months.'); for (let i = 0; i < 12; i++) { if (!isFinite(hi[i])) hi[i] = 32; if (!isFinite(lo[i])) lo[i] = 22; } }
     for (let i = 0; i < 12; i++) if (hi[i] < lo[i] || hi[i] > 58 || lo[i] < -45) return E.push(`${MON[i]}: day ${hi[i]} °C and night ${lo[i]} °C do not fit together.`);
     p.kind = 'monthly'; p.first = '2026-01-01'; p.last = '2026-12-31'; p.rows = fromMonths({ sun, hi, lo }, p, shift); p.source = 'typical days worked out from the monthly averages you gave'; const y = sun.reduce((a, v, i) => a + v * DAYS[i], 0) / 365; read.push(['Sunlight', `${y.toFixed(2)} kWh/m² a day, from 12 monthly averages`, true]); p.bars = sun.map((v, i) => [MON[i], v]);
-    N.push('Monthly averages hide cloudy days, so the result comes out a little high. For Sulur they give 75% instead of 74%. Hourly data is more exact.');
+    N.push('Monthly averages hide cloudy days, so the result comes out a little high. For Sulur they give 75% instead of 73%. Hourly data is more exact.');
   }
 
   function hourly(F, p, shift, E, N, read) {
@@ -111,7 +111,7 @@
     let night = 0, lit = 0, first = null; for (const r of best) { r.g = Math.max(0, r.g); if (r.g > 20) { lit++; const e = Math.max(...[0, .5, 1].map(f => SunPos.at(r.t - shift - 3600 * f, p.lat, p.lon).elevation)); if (e < -1.5) { night++; if (!first) first = r; } } }
     if (!lit) return E.push('The hourly tab has no sunlight at all.'); if (night) { const d = new Date((first.t - 3600 + IST) * 1000), when = `${d.getUTCDate()} ${MON[d.getUTCMonth()]}, ${String(d.getUTCHours()).padStart(2, '0')}:00`; if (night > lit * .06) return E.push(`${night} hours have sunlight while the sun is down at ${p.name}. The first is ${when}. Check the hour column, the time zone, and the latitude and longitude.`); N.push(`${night} hour${night > 1 ? 's' : ''} had sunlight after dark, first at ${when}. Set to zero.`); for (const r of best) if (r.g > 20 && Math.max(...[0, .5, 1].map(f => SunPos.at(r.t - shift - 3600 * f, p.lat, p.lon).elevation)) < -1.5) r.g = 0; }
     p.kind = 'hourly'; p.source = F.source || 'the hourly readings you gave';
-    p.rows = best.map(r => { const s = SunPos.at(r.t - shift - 1800, p.lat, p.lon), k = s.up > .1 ? clamp(r.g / (SUN * s.up), 0, .8) : .6; return { ts: r.t, ghi: r.g, dhi: r.d == null || !isFinite(r.d) ? null : Math.max(0, r.d), temp_c: r.c, wind_ms: r.w == null || !isFinite(r.w) ? 0 : r.w, cloud: r.cc != null && isFinite(r.cc) ? r.cc : clamp((.72 - k) / .55 * 100, 0, 100) }; });
+    p.rows = best.map(r => { const s = SunPos.at(r.t - shift - 1800, p.lat, p.lon), k = s.up > .1 ? clamp(r.g / (SUN * s.up), 0, .8) : .6; return { ts: r.t, ghi: r.g, dhi: r.d == null || !isFinite(r.d) ? null : Math.max(0, r.d), temp_c: r.c, wind_ms: r.w == null || !isFinite(r.w) ? null : r.w, cloud: r.cc != null && isFinite(r.cc) ? r.cc : clamp((.72 - k) / .55 * 100, 0, 100) }; });
     if (!p.rows.some(r => r.dhi != null)) N.push('There is no diffuse sunlight column, so it was estimated from total sunlight (Erbs correlation).'); toPanels(p.rows, p, shift);
     const n = p.rows.length / 24, tot = p.rows.reduce((a, r) => a + r.ghi, 0) / 1000; read.push(['Sunlight', `${(tot / n).toFixed(2)} kWh/m² a day, from ${p.rows.length.toLocaleString('en-IN')} hourly readings`, true]);
     const by = new Map(); for (const r of p.rows) { const d = new Date((r.ts - 1800 + IST) * 1000), k = n > 45 ? MON[d.getUTCMonth()] : d.getUTCDate() + ' ' + MON[d.getUTCMonth()], o = by.get(k) || { s: 0, n: 0 }; o.s += r.ghi / 1000; o.n += 1 / 24; by.set(k, o); } p.bars = [...by].map(([k, o]) => [k, o.s / o.n]);

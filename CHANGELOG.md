@@ -17,6 +17,7 @@ The first version and three big updates, newest first. Times are India time.
 - Explain: nine animated steps, with a look inside the panel, converter, battery and inverter
 - Your place: search a town or drop in your own data sheet, and watch it being worked out
 - Village sharing, battery life over 15 years, selling spare sun, the best hour for a pump, and a one-page report
+- Real losses counted, and the yearly panel output checked against pvlib, a separate solar library
 
 <details><summary>Small updates merged into it</summary>
 
@@ -27,6 +28,7 @@ The first version and three big updates, newest first. Times are India time.
 - 23 December 2026, 13:23: **Your place.** Bring data for any other place: a data sheet to fill in, checks on what was read, and a run worked out on screen.
 - 23 December 2026, 13:29: **Plasma sun.** A plasma sun, tried with a single home on the opening page.
 - 23 December 2026, 16:59: **Final version.** The village opening with one plasma sun circling the main home, and a town search with 191 places stored in the app.
+- 23 December 2026, 22:31: **More accurate.** Glass reflection, wiring and mismatch losses, cooling by wind and panel ageing are now counted, and the CO₂ figure is the 2025-26 one. A year of panel output agrees with pvlib, a separate solar library, within 0.3%. The sun now covers 73% of the home over the year (it said 74%).
 
 </details>
 

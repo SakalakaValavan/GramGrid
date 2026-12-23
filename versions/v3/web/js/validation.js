@@ -10,6 +10,10 @@
 })(typeof self !== 'undefined' ? self : this, function (GG) {
   'use strict';
 
+  // Best-point energy of three Canadian Solar CS6U-335P modules (CEC database) worked out hour by hour with
+  // pvlib 0.16 (tools/check_with_pvlib.py): 2 % dust, 3 % reflection, 7 % array losses, SAM's NOCT temperature model.
+  const PVLIB = { last: '2026-12-22', kWh: 1767.5 };
+
   function check(group, name, got, ref, tolPct, unit, note, absTol) {
     const err = ref === 0 ? Math.abs(got) : Math.abs(got - ref) / Math.abs(ref) * 100;
     const pass = absTol != null ? Math.abs(got - ref) <= absTol : err <= tolPct;
@@ -22,7 +26,7 @@
   function componentTests(params) {
     const P = GG.deepMerge(GG.DEFAULTS, params || {});
     const out = [];
-    const pv = new GG.PVArray(P.pv), m = pv.m, Ns = P.pv.Ns, Np = P.pv.Np;
+    const pv = new GG.PVArray(Object.assign({}, P.pv, { lossPct: 0 })), m = pv.m, Ns = P.pv.Ns, Np = P.pv.Np;
     // --- PV at STC vs datasheet
     const stc = pv.state(1000, 25), mpp = pv.mpp(stc);
     out.push(check('PV model', 'Short-circuit current at STC', pv.current(0, stc), m.Isc * Np, 0.5, 'A', 'Datasheet Isc × parallel strings'));
@@ -37,6 +41,14 @@
     out.push(check('PV model', 'Isc at 500 W/m²', pv.current(0, half), 0.5 * m.Isc * Np, 0.5, 'A', 'Photocurrent is linear in irradiance'));
     const pHot = pv.mpp(hot).P;
     out.push(check('PV model', 'Pmax at 50 °C (power temp. coefficient)', pHot, m.Pmp * Ns * Np * (1 - 0.0040 * 25), 3.0, 'W', 'Typical poly-Si γ ≈ −0.40 %/°C (not on this datasheet set; 3% band)'));
+
+    // --- a whole year against an independent solar library, for the standard design and the stored Sulur weather
+    const Y = typeof GG_YEAR !== 'undefined' ? GG_YEAR : null;
+    if (Y && Y.last === PVLIB.last) {
+      const D = GG.DEFAULTS.pv, a = new GG.PVArray(D), keep = (1 - D.soilingPct / 100) * (1 - D.reflectPct / 100); let kWh = 0;
+      Y.gti.forEach((g, i) => { if (g > 0) kWh += a.mpp(a.state(g * keep, a.cellTemp(g, Y.t10[i] / 10, Y.w10[i] / 10))).P / 1000; });
+      out.push(check('PV model', 'Panel energy over a year vs pvlib', kWh, PVLIB.kWh, 2.0, 'kWh', 'Standard design, same weather and losses. pvlib 0.16 with a 335 W module from the CEC database'));
+    }
 
     // --- MPPT from cold start at 800 W/m², 35 °C cell
     {
