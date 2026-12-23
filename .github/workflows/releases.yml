@@ -1,7 +1,8 @@
-name: Publish the 4 versions as releases
+name: Publish the releases and the package
 
 # Runs only when someone presses "Run workflow" on the Actions tab.
-# It replaces the 18 releases of small updates with one release for each big version.
+# It replaces the 18 releases of small updates with one release for each big version,
+# and publishes the app as a container image under Packages.
 on: workflow_dispatch
 
 permissions:
@@ -70,3 +71,32 @@ jobs:
           - Explain: nine animated steps, with a look inside the panel, converter, battery and inverter
           - Your place: search a town or drop in your own data sheet, and watch it being worked out
           - Village sharing, battery life over 15 years, selling spare sun, the best hour for a pump, and a one-page report'
+
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Get the files
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/tarball/$GITHUB_SHA" > /tmp/files.tar.gz
+          tar xzf /tmp/files.tar.gz --strip-components 1
+      - name: Build, try and publish v1, v2 and v3
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GH_REPO,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for v in v1 v2 v3; do
+            docker build --file docker/Dockerfile --build-arg VERSION="$v" --tag "$image:$v" .
+            docker run --detach --name try --publish 8000:8000 "$image:$v"
+            curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/api/health
+            docker rm --force try
+            docker push "$image:$v"
+          done
+          docker tag "$image:v3" "$image:latest"
+          docker push "$image:latest"

@@ -10,6 +10,14 @@ Press Code, then Download ZIP. Unzip it, open `web`, and double-click `index.htm
 
 **With the SQLite database (optional).** Run `python server.py` in this folder, then open http://127.0.0.1:8000. Any weather you download is then saved in `data/gramgrid.db`. `run_gramgrid.bat` does the same if Windows allows it.
 
+**As a package (optional).** With Docker installed, this runs the final version at http://127.0.0.1:8000:
+
+```
+docker run --rm -p 8000:8000 ghcr.io/sakalakavalavan/gramgrid:v3
+```
+
+`:v1` and `:v2` run the earlier versions. While the package is private, first sign in with `docker login ghcr.io` and a GitHub token that can read packages.
+
 ## Make your own data sheet
 
 Run GramGrid for your own village or town.
