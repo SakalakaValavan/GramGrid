@@ -2,9 +2,9 @@
 
 The first version and three big updates, newest first. Times are India time.
 
-## v3: Third revamp, in 3D
+## v3: Every Home, Its Own Sun
 
-23 December 2026, 16:59 · [Files](https://github.com/SakalakaValavan/GramGrid/tree/e1bd4b76c1b0066fb8dbd954d533f248deeb9a44) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/e1bd4b76c1b0066fb8dbd954d533f248deeb9a44.zip)
+23 December 2026, 16:59 · [Download and details](https://github.com/SakalakaValavan/GramGrid/releases/tag/v3)
 
 | Opening page | Simulation |
 |---|---|
@@ -30,9 +30,9 @@ The first version and three big updates, newest first. Times are India time.
 
 </details>
 
-## v2: Second revamp
+## v2: Dyson Sphere
 
-9 December 2026, 17:17 · [Files](https://github.com/SakalakaValavan/GramGrid/tree/789ec29cca4d52ba6114653df97b698a4e4f5ee9) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/789ec29cca4d52ba6114653df97b698a4e4f5ee9.zip)
+9 December 2026, 17:17 · [Download and details](https://github.com/SakalakaValavan/GramGrid/releases/tag/v2)
 
 | Opening page | Simulation |
 |---|---|
@@ -55,9 +55,9 @@ The first version and three big updates, newest first. Times are India time.
 
 </details>
 
-## v1: First revamp
+## v1: Sulur Skies
 
-9 December 2026, 16:22 · [Files](https://github.com/SakalakaValavan/GramGrid/tree/4f3878fd9ffe82ac6982847f50856089dfe939be) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/4f3878fd9ffe82ac6982847f50856089dfe939be.zip)
+9 December 2026, 16:22 · [Download and details](https://github.com/SakalakaValavan/GramGrid/releases/tag/v1)
 
 | Opening page | Simulation |
 |---|---|
@@ -79,9 +79,9 @@ The first version and three big updates, newest first. Times are India time.
 
 </details>
 
-## v0: First version
+## v0: First Light
 
-9 December 2026, 13:28 · [Files](https://github.com/SakalakaValavan/GramGrid/tree/4a38c6f89d924b80ea08ddb91e04d281cf00cc2b) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/4a38c6f89d924b80ea08ddb91e04d281cf00cc2b.zip)
+9 December 2026, 13:28 · [Download and details](https://github.com/SakalakaValavan/GramGrid/releases/tag/v0)
 
 | Opening page | Simulation |
 |---|---|

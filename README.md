@@ -55,7 +55,9 @@ To see a finished one, download [Example_Jaisalmer.xlsx](https://github.com/Saka
 
 The first version and three big updates. To run any of them, download this repository, double-click `START_HERE.html`, and press "Open". The small updates inside each one are in [CHANGELOG.md](CHANGELOG.md).
 
-### v0: First version
+### v0: First Light
+
+The first working version: ten houses sharing one solar system, worked out hour by hour.
 
 | Opening page | Simulation |
 |---|---|
@@ -66,9 +68,11 @@ The first version and three big updates. To run any of them, download this repos
 - A fixed sunshine curve with three choices: sunny, cloudy, rainy
 - Tables, simple graphs and a CSV file
 
-[Files](https://github.com/SakalakaValavan/GramGrid/tree/4a38c6f89d924b80ea08ddb91e04d281cf00cc2b) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/4a38c6f89d924b80ea08ddb91e04d281cf00cc2b.zip)
+[Download and details](https://github.com/SakalakaValavan/GramGrid/releases/tag/v0)
 
-### v1: First revamp
+### v1: Sulur Skies
+
+The first revamp. GramGrid becomes a web app and runs on real Sulur weather, minute by minute.
 
 | Opening page | Simulation |
 |---|---|
@@ -81,9 +85,11 @@ The first version and three big updates. To run any of them, download this repos
 - Year in Sulur, scenarios, sizing and a load planner
 - An illustrated Sulur opening page
 
-[Files](https://github.com/SakalakaValavan/GramGrid/tree/4f3878fd9ffe82ac6982847f50856089dfe939be) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/4f3878fd9ffe82ac6982847f50856089dfe939be.zip)
+[Download and details](https://github.com/SakalakaValavan/GramGrid/releases/tag/v1)
 
-### v2: Second revamp
+### v2: Dyson Sphere
+
+The second revamp, all about animation: a dark green look with a Dyson sphere rising over it.
 
 | Opening page | Simulation |
 |---|---|
@@ -95,9 +101,11 @@ The first version and three big updates. To run any of them, download this repos
 - Run any day straight from the menu
 - One style on every page, easier to read, with a full-screen menu on phones
 
-[Files](https://github.com/SakalakaValavan/GramGrid/tree/789ec29cca4d52ba6114653df97b698a4e4f5ee9) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/789ec29cca4d52ba6114653df97b698a4e4f5ee9.zip)
+[Download and details](https://github.com/SakalakaValavan/GramGrid/releases/tag/v2)
 
-### v3: Third revamp, in 3D
+### v3: Every Home, Its Own Sun
+
+The biggest update. A 3D home and village you can turn around and explore, for Sulur or any other place.
 
 | Opening page | Simulation |
 |---|---|
@@ -111,7 +119,7 @@ The first version and three big updates. To run any of them, download this repos
 - Your place: search a town or drop in your own data sheet, and watch it being worked out
 - Village sharing, battery life over 15 years, selling spare sun, the best hour for a pump, and a one-page report
 
-[Files](https://github.com/SakalakaValavan/GramGrid/tree/e1bd4b76c1b0066fb8dbd954d533f248deeb9a44) · [ZIP](https://github.com/SakalakaValavan/GramGrid/archive/e1bd4b76c1b0066fb8dbd954d533f248deeb9a44.zip)
+[Download and details](https://github.com/SakalakaValavan/GramGrid/releases/tag/v3)
 
 ## What is in it
 

@@ -1,4 +1,4 @@
-# GramGrid v0: First version
+# GramGrid v0: First Light
 
 - A Streamlit page written in Python
 - Hourly energy balance for ten houses with 5 kW of panels and a 30 kWh battery
